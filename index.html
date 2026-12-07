@@ -602,7 +602,7 @@ const offline=()=>`<p class="note">燈火站要連線才能用。若在這裡打
 const sosNote='<p class="note sos">如果你現在很難受：安心專線 <b>1925</b>（24 小時）・家庭照顧者關懷專線 <b>0800-507-272</b>・長照 <b>1966</b>。你不用一個人扛。</p>';
 function town(n){const W=[];for(let i=0;i<60;i++){const c=i%12,r=Math.floor(i/12);W.push([40+c*62+(r%2)*10,70+r*28])}
   return `<div class="stage"><svg viewBox="0 0 800 230" role="img" aria-label="夜裡的街，有 ${n} 扇窗亮著"><defs><linearGradient id="tg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1433"/><stop offset="1" stop-color="#2b2f55"/></linearGradient></defs>
-<rect width="800" height="230" fill="url(#tg)"/>${[[90,30],[260,18],[420,40],[610,22],[730,46]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.6" fill="#fff" opacity=".7"/>`).join('')}<circle cx="700" cy="34" r="14" fill="#f4f1de"/>
+<rect width="800" height="230" fill="url(#tg)"/>${[[90,30],[260,18],[420,40],[610,22],[730,46]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="1.6" fill="#fff" opacity=".7"/>`).join('')}<circle cx="540" cy="34" r="14" fill="#f4f1de"/>
 ${[0,1,2,3,4,5].map(i=>`<rect x="${20+i*130}" y="${55+(i%3)*8}" width="122" height="${175-(i%3)*8}" fill="#1c2142"/><path d="M${14+i*130} ${57+(i%3)*8} L${81+i*130} ${32+(i%3)*8} L${148+i*130} ${57+(i%3)*8}Z" fill="#161a36"/>`).join('')}
 ${W.map((w,i)=>`<rect class="win${i<n?' on':''}" x="${w[0]}" y="${w[1]}" width="22" height="16" rx="2" style="animation-delay:${(i%9)*.4}s"/>`).join('')}
 <rect y="214" width="800" height="16" fill="#0a0d22"/></svg><span class="clk" id="litn">${n} 盞燈</span></div>`}
