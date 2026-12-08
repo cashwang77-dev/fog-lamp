@@ -2,3 +2,5 @@ server/node_modules
 server/.wrangler
 server/ADMIN_KEY.txt
 *.bak
+_*.jpg
+art_raw/
