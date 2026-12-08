@@ -140,6 +140,7 @@ textarea,.row input{width:100%;font:16px/1.6 "Noto Serif TC",serif;padding:10px 
 .polas{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin:16px 0}
 .pola{background:#f4efe4;color:#3a3640;padding:8px 8px 12px;border-radius:4px;box-shadow:0 8px 20px rgba(0,0,0,.4);transform:rotate(var(--r));animation:in 1s both}
 .pola img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;filter:sepia(.2)}
+.pola .scn{width:100%;margin:0!important;border-radius:2px;aspect-ratio:16/10;filter:sepia(.25)}.pola .scn img{width:auto;aspect-ratio:auto;filter:none}
 .pola b{display:block;font:600 14px "Noto Serif TC",serif;margin:8px 4px 2px}
 .pola p{font:13.5px/1.7 "Noto Serif TC",serif;margin:0 4px}
 .endq{font:clamp(19px,3vw,24px)/2 "Noto Serif TC",serif;text-align:center;margin:24px 0}
@@ -844,9 +845,10 @@ function ending(){W.act=null;clearActors();save();
    ['street','第三年・回家的路',F.p3==='home'?`走到了${BI().dest[0]}，那是很久以前的地方。`:'走到腳痠，坐在路邊。',F.c3==='hug'?'找到了，抱住了。':F.c3==='police'?'派出所打來。':'找到了，喊了一聲。'],
    ['living','第四年・你是誰',F.rec?'認出來了，一下下。':'不認得那張臉。',F.collapse?'撐不住，睡著了。':F.c4>=4?'每一件都做了。':'有幾件，留到明天。'],
    [F.place&&F.place!=='care'?'bedroom':'nursing','第五年・燈',F.last?'最後叫出了名字。':'窗邊很亮。',F.c5==='play'?'被叫成別人的名字，就當那個人。':'坐到天黑。']];
+  const WHO=[[G.pat,G.car],[G.pat],[G.pat,G.car],[[G.pat,1],G.car],[[G.pat,1],G.car]];
   $('#page').classList.add('on');$('#pbox').innerHTML=`<p class="kick" style="text-align:center;letter-spacing:.3em">霧裡的燈</p>
-<div class="polas">${pol.map((p,i)=>`<div class="pola" style="--r:${[-2,1.5,-1,2,-1.5][i]}deg;animation-delay:${i*.25}s"><img src="img/${p[0]}.webp" alt=""><b>${p[1]}</b><p>霧裡：${esc(p[2])}</p><p>燈下：${esc(p[3])}</p></div>`).join('')}</div>
-<p class="endq">你扮演了${esc(G.pn)}，也扮演了${esc(G.kn)}。<br>${PLACE[F.place]?esc(T(PLACE[F.place].e))+'<br>':''}${endMsg()}</p>
+<div class="polas">${pol.map((p,i)=>`<div class="pola" style="--r:${[-2,1.5,-1,2,-1.5][i]}deg;animation-delay:${.4+i*1.1}s">${scene(p[0],WHO[i],i===2&&F.p3!=='home')}<b>${p[1]}</b><p>霧裡：${esc(T(p[2]))}</p><p>燈下：${esc(T(p[3]))}</p></div>`).join('')}</div>
+<p class="endq" style="animation:in 1.6s 6.2s both">你扮演了${esc(G.pn)}，也扮演了${esc(G.kn)}。<br>${PLACE[F.place]?esc(T(PLACE[F.place].e))+'<br>':''}${endMsg()}</p>
 <div id="lnt"></div>
 <p class="note">家庭照顧者關懷專線 0800-507-272・長照專線 1966・安心專線 1925</p>
 <div class="row"><button class="btn pri" id="again">換一個家，再走一次</button><button class="btn" id="tob2">去燈火站</button></div>`;
