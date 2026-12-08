@@ -315,8 +315,13 @@ function near(){if(!P)return null;let best=null,bd=9;
 function use(s){if(W.pause||W.busy>0)return;if(W.mode==='pat'&&W.room==='study'&&s.id==='shelf'&&G.ch<3)return anchor('shelf',BI().study,20);W.act?.use?.(s.id,W.room,s)}
 function interact(){if(W.pause||W.busy>0||!P)return;W.idle=0;if(W.act?.onE?.())return;const n=near();if(!n)return;
   if(n.a)W.act?.talk?.(n.a);else use(n.s)}
+const LUC=[['你最近是不是瘦了？有沒有好好吃飯？','{M}還是會注意到。'],['外面冷，外套要穿。','……好啦，我穿。'],['對不起喔，一直給你添麻煩。','沒有麻煩啦。'],['你人真好。你家裡的人，一定很以你為榮。','……嗯。'],['……謝謝。','{M}握著你的手。']];
+const CLR=['陽光照在手上，好暖。\n今天，好像什麼都記得。','{K}小時候，最愛喝我煮的湯。','霧散開一下下。\n這是我家。這是我的手。','旁邊那個人，不知道是誰。\n可是，很安心。','有人在哼歌。\n我會唱。我一直都會唱。'];
+function moment(dt){if(W.momA!==W.act){W.momA=W.act;W.mom=25+Math.random()*45}if(W.act===ACT.tut||W.mom<0||W.busy||W.lock||W.menuOpen)return;W.mom-=dt;if(W.mom>=0)return;W.mom=-1;const i=Math.min(G.ch,4);
+  if(W.mode==='car'){const m=W.acts.find(a=>a.id==='m');if(!m||m.room!==W.room){W.mom=6;return}const[l,r]=LUC[i];say(m,l,4200);SFX.soft();later(4.4,()=>thought(r,2800));W.Pt=clamp(W.Pt+8);W.K=clamp(W.K+4);G.f.luc=l}
+  else if(W.mode==='pat'){thought(CLR[i],4600);SFX.soft();W.C=clamp(W.C+15)}}
 function step(dt){
-  for(const t of W.tm.slice()){t.t-=dt;if(t.t<=0){W.tm.splice(W.tm.indexOf(t),1);t.f()}}
+  for(const t of W.tm.slice()){t.t-=dt;if(t.t<=0){W.tm.splice(W.tm.indexOf(t),1);t.f()}}moment(dt);
   const k=W.keys;let d=(k.r?1:0)-(k.l?1:0);
   if(P&&!W.busy&&!W.lock){
     if(d)P.tx=null;
@@ -848,7 +853,7 @@ function ending(){W.act=null;clearActors();save();
   const WHO=[[G.pat,G.car],[G.pat],[G.pat,G.car],[[G.pat,1],G.car],[[G.pat,1],G.car]];
   $('#page').classList.add('on');$('#pbox').innerHTML=`<p class="kick" style="text-align:center;letter-spacing:.3em">霧裡的燈</p>
 <div class="polas">${pol.map((p,i)=>`<div class="pola" style="--r:${[-2,1.5,-1,2,-1.5][i]}deg;animation-delay:${.4+i*1.1}s">${scene(p[0],WHO[i],i===2&&F.p3!=='home')}<b>${p[1]}</b><p>霧裡：${esc(T(p[2]))}</p><p>燈下：${esc(T(p[3]))}</p></div>`).join('')}</div>
-<p class="endq" style="animation:in 1.6s 6.2s both">你扮演了${esc(G.pn)}，也扮演了${esc(G.kn)}。<br>${PLACE[F.place]?esc(T(PLACE[F.place].e))+'<br>':''}${endMsg()}</p>
+<p class="endq" style="animation:in 1.6s 6.2s both">你扮演了${esc(G.pn)}，也扮演了${esc(G.kn)}。<br>${F.luc?`${esc(MA())}說過：「${esc(T(F.luc))}」<br>`:''}${PLACE[F.place]?esc(T(PLACE[F.place].e))+'<br>':''}${endMsg()}</p>
 <div id="lnt"></div>
 <p class="note">家庭照顧者關懷專線 0800-507-272・長照專線 1966・安心專線 1925</p>
 <div class="row"><button class="btn pri" id="again">換一個家，再走一次</button><button class="btn" id="tob2">去燈火站</button></div>`;
