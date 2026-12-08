@@ -279,7 +279,7 @@ function hud(){const l=[],r=[];
     if(W.extraHud)l.push(W.extraHud());
   }else if(W.mode==='car'){
     l.push(`<div class="pill">${hm(W.min)}${W.end?` / ${hm(W.end)}`:''}</div>`);
-    l.push(meter('體力',W.E));l.push(meter('耐心',W.Pt));
+    l.push(meter('體力',W.E));l.push(meter('心力',W.Pt));
     if(W.Wt)l.push(meter('工作',W.Wk/W.Wt*100,'blue'));
     l.push(meter(`${MA()}的安心`,W.K,'blue'));
     if(W.tasks)W.tasks.forEach(t=>r.push(`<div class="task ${t.ok?'ok':''}">${esc(T(t.n))}</div>`));
@@ -349,7 +349,7 @@ $('#stage').addEventListener('click',e=>{if(W.pause||!P||W.busy||W.lock)return;i
 
 /* ================= 患者層 ================= */
 function patStart(o){W.mode='pat';W.C=100;W.fogL=o.fog;W.drain=o.drain;W.goal=o.goal;W.inv=new Set();W.blanks=0;W.thinkCd=0;
-  W.fogBase=o.fogR;W.fogC='233,231,239';$('#bT').hidden=false;$('#khint').textContent='← → 走路　E 互動　Q 想一想';
+  W.drain*=1.15-(G.ks??60)/400;W.fogBase=o.fogR;W.fogC='233,231,239';if(G.ch>0)later(9,()=>thought((G.ks??60)>=65?'家裡常有一個人來。心裡暖暖的。':(G.ks??60)<45?'最近好像有人在生氣。是因為我嗎？':'有人常來。是誰呢……',3000));$('#bT').hidden=false;$('#khint').textContent='← → 走路　E 互動　Q 想一想';
   if(o.goal)later(1.2,()=>thought(o.goal,4200))}
 function patTick(dt){W.C=clamp(W.C-dt*W.drain);W.thinkCd-=dt;W.min+=dt*(W.tscale||.5);
   W.fogR=W.fogBase==null?null:W.fogBase*(.55+W.C/220);
@@ -367,7 +367,7 @@ function anchor(id,t,v=22){W.anch=W.anch||{};if(W.anch[id]){thought(t,2600);retu
 /* ================= 照顧者層 ================= */
 function carStart(o){W.mode='car';W.fogR=null;$('#bg').style.filter='';$('#bT').hidden=true;$('#khint').textContent='← → 走路　E 互動';
   const rest=G.sup.includes('respite')&&G.supNow==='respite'?25:0;
-  W.E=clamp(100-G.fat+rest,30,100);W.Pt=clamp(90-G.fat*.6,35,100);W.K=o.K??70;W.Wk=0;W.Wt=o.work||0;W.inc=[];W.tasks=o.tasks||null;W.end=o.end;W.min=o.start;W.tscale=o.ts||2;W.snaps=0}
+  W.E=clamp(100-G.fat+rest,30,100);W.Pt=clamp(90-G.fat*.6,35,100);W.K=clamp(((o.K??70)+(G.ks??60))/2);W.Wk=0;W.Wt=o.work||0;W.inc=[];W.tasks=o.tasks||null;W.end=o.end;W.min=o.start;W.tscale=o.ts||2;W.snaps=0}
 function carTick(dt){if(W.working){W.Wk=Math.min(W.Wt,W.Wk+dt*(W.E>30?3.2:1.8));W.E=clamp(W.E-dt*.35)}
   else if(W.resting){W.E=clamp(W.E+dt*2.2);W.Pt=clamp(W.Pt+dt*.6)}
   else W.E=clamp(W.E-dt*.12);
@@ -378,7 +378,8 @@ function carSpeed(){return 30*(.55+W.E/220)}
 function inc(o){if(W.inc.find(i=>i.k===o.k))return;o.max=o.ttl;W.inc.push(o);if(o.who){o.who.icon=o.ic}if(o.snd!==false)tone(880,.25,.05,'triangle')}
 function incDone(k){const i=W.inc.find(i=>i.k===k);if(!i)return;W.inc.splice(W.inc.indexOf(i),1);if(i.who)i.who.icon=''}
 function patience(cost){if(W.Pt<=0)return true;W.Pt=clamp(W.Pt-cost*(W.E<30?1.5:1));return false}
-function snap(npc,line){W.snaps++;G.f.snaps=(G.f.snaps||0)+1;flash('#b33',500,.35);shake();say(P,line,2400);if(npc){npc.cls='sad';later(6,()=>{if(npc.cls==='sad')npc.cls=''})}W.K=clamp(W.K-14)}
+function snap(npc,line){W.snaps++;G.f.snaps=(G.f.snaps||0)+1;shake();say(P,line,2400);if(npc){npc.cls='sad';later(6,()=>{if(npc.cls==='sad')npc.cls=''});echo(npc,pick(['這個人在生氣……是因為我嗎？','好大聲。我只是想知道而已。','我是不是又做錯什麼了？']))}W.K=clamp(W.K-12);W.Pt=clamp(W.Pt+25);later(3.2,()=>thought(pick(['……說出來了。心裡鬆了一點，也有點痛。','我不是故意的。我只是好累。','深呼吸。再一次。']),3200))}
+function echo(a,t,ms=2800){later(1.8,()=>{if(a&&a.room===W.room)say(a,'（'+T(t)+'）',ms,1)})}
 function startWork(){W.working=true;P.sit=true;P.x=W.sp.laptop?.x-8||P.x;thought('專心一下……',1500)}
 function stopAll(){W.working=false;W.resting=false}
 
@@ -398,18 +399,18 @@ $('#tSound').onclick=()=>{AU.on=!AU.on;ac()?.resume?.();bgm(AU.on);$('#tSound').
 function pillbox(cb){const D='一二三四五六日',seq=[];for(let i=0;i<8;i++)seq.push([rnd(0,6),rnd(0,1)]);let i=0,ok=0,tm=null;
   card(`<p class="k">分藥盒</p><p id="pq" style="font-size:24px">……</p><div id="pt" style="height:6px;background:#333;border-radius:3px;margin:6px 0 10px"><b style="display:block;height:100%;background:var(--lamp);width:100%"></b></div>
 <div id="pg" style="display:grid;grid-template-columns:auto repeat(7,1fr);gap:4px;transition:filter .3s">${['','早','晚'].map((r,ri)=>`<span>${r}</span>`+[...D].map((d,di)=>ri?`<button data-d="${di}" data-t="${ri-1}" style="min-height:42px;border-radius:8px;border:1px solid var(--line);background:var(--tint)"></button>`:`<span>${d}</span>`).join('')).join('')}</div><p id="pi" style="min-height:1.9em"></p>`,'');
-  const g=$('#pg'),next=()=>{clearInterval(tm);if(i>=seq.length){$('#pq').textContent=`分好了 ${ok}/8`;setTimeout(()=>{closeCard();cb(ok)},900);return}
+  const g=$('#pg'),next=()=>{clearInterval(tm);if(i>=seq.length){$('#pq').textContent='分好了。';setTimeout(()=>{closeCard();cb(ok)},900);return}
     const[d,t]=seq[i],lim=Math.max(2.2,4.4-i*.25);$('#pq').textContent=`週${D[d]}・${t?'晚':'早'}`;
     if(i>0&&Math.random()<.35){g.style.filter='blur(5px)';g.style.pointerEvents='none';$('#pi').textContent=T(pick(['「{K}，你在做什麼？」','「這是誰的藥？」','「我已經吃過了。」','「我要回家。」']));setTimeout(()=>{g.style.filter='';g.style.pointerEvents='';$('#pi').textContent=''},1300)}
-    const t0=performance.now();tm=setInterval(()=>{const r=1-(performance.now()-t0)/1000/lim;$('#pt b').style.width=Math.max(0,r*100)+'%';if(r<=0){i++;tone(200,.2,.05);next()}},50)};
-  g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=seq[i];if(!c)return;if(+b.dataset.d===c[0]&&+b.dataset.t===c[1]){ok++;b.textContent='💊';tone(660,.15,.05)}else{b.style.borderColor='var(--red)';setTimeout(()=>b.style.borderColor='',400);tone(180,.25,.05)}i++;next()});
+    const t0=performance.now();tm=setInterval(()=>{const r=1-(performance.now()-t0)/1000/lim;$('#pt b').style.width=Math.max(0,r*100)+'%';if(r<=0){i++;next()}},50)};
+  g.querySelectorAll('button').forEach(b=>b.onclick=()=>{const c=seq[i];if(!c)return;if(+b.dataset.d===c[0]&&+b.dataset.t===c[1]){ok++;b.textContent='💊';tone(660,.15,.05)}else{b.textContent='·';tone(330,.2,.03)}i++;next()});
   next()}
 function hum(cb){let n=0,b=0,t0=0,hit=1,raf;const NT=[523,587,659,587,523,440];
   card(`<p class="k">哼歌</p><p>${esc(T('{M}以前常唱的那首。圈圈疊在一起時按。'))}</p><div style="position:relative;width:170px;height:170px;margin:14px auto"><div style="position:absolute;inset:45px;border:3px solid var(--lamp);border-radius:50%"></div><div id="hr" style="position:absolute;inset:45px;border:3px solid #fff;border-radius:50%"></div><div id="hn" style="position:absolute;inset:0;display:grid;place-items:center;font-size:30px">♪</div></div><button class="big" id="hb">♪</button>`,'');
   const end=()=>{cancelAnimationFrame(raf);removeEventListener('keydown',kd);setTimeout(()=>{closeCard();cb(n)},700)};
   const beat=()=>{t0=performance.now();b++;hit=0};
   const fr=()=>{const p=(performance.now()-t0)/1100;$('#hr').style.transform=`scale(${Math.max(0,2-p*1.6)})`;if(p>=1.25){if(!hit)$('#hn').textContent='…';if(b>=6)return end();beat()}raf=requestAnimationFrame(fr)};
-  const press=()=>{if(hit)return;hit=1;const p=(performance.now()-t0)/1100;if(p>.42&&p<.82){n++;$('#hn').textContent='♪';tone(NT[b-1],.5,.06)}else{$('#hn').textContent='✕';tone(200,.2,.04)}};
+  const press=()=>{if(hit)return;hit=1;const p=(performance.now()-t0)/1100;if(p>.42&&p<.82){n++;$('#hn').textContent='♪';tone(NT[b-1],.5,.06)}else{$('#hn').textContent='…';tone(200,.2,.04)}};
   const kd=e=>{if(['Space','KeyE','Enter'].includes(e.code)){e.preventDefault();press()}};addEventListener('keydown',kd);$('#hb').onclick=press;
   setTimeout(()=>{beat();fr()},700)}
 /* ================= 章節 ================= */
@@ -432,7 +433,7 @@ function chapterCard(c,cb){card(`<p class="k">${c.n}</p><h2>${c.t}</h2>`,'翻開
 function endAct(summary,extra){W.stopped=true;W.act.done=1;
   G.log.push({ch:G.ch,step:G.step,s:summary});
   const isC=CH[G.ch].acts[G.step][0]==='c';
-  if(isC){G.fat=clamp(G.fat+(100-W.E)/5+(100-W.Pt)/8,0,60);G.f['K'+G.ch]=Math.round(W.K)}
+  if(isC){G.fat=clamp(G.fat+(100-W.E)/5+(100-W.Pt)/8,0,60);G.f['K'+G.ch]=Math.round(W.K);G.ks=Math.round(W.K);G.hp=Math.round(W.Pt);extra=(extra||'')+`<div style="display:flex;gap:18px;justify-content:center;margin-top:14px;opacity:.85">${meter(MA()+'的安心',W.K)}${meter('你的心力',W.Pt)}</div>`}
   const next=()=>{G.step++;G.supNow=null;if(isC&&G.ch<3&&G.step>=CH[G.ch].acts.length)supportPick(()=>runStep());else runStep()};
   card(`<p class="k">${hm(W.min)}</p>${summary.map(s=>`<p>${esc(T(s))}</p>`).join('')}${extra||''}`,'繼續',next)}
 const SUP=[
@@ -510,9 +511,9 @@ ACT.c1={intro:'週末傍晚，回{M}家吃飯。報告還有一點要收尾。',
  expire(i){if(i.k==='ask'){i.who.icon='';W.K=clamp(W.K-5);if(this.m.room===W.room)say(this.m,'……',1500)}},
  talk(a){const i=W.inc.find(i=>i.k==='ask');
   if(i)return menu(`「${i.line}」`,[
-   {t:this.q>2?'「吃過了。{M}呢？」':'「吃過了啦。」',s:'再回答一次',f:()=>{incDone('ask');if(patience(4+this.q))return snap(a,'我剛剛就說過了！');W.K=clamp(W.K+5);W.min+=3;say(a,'那就好。',1600)}},
-   {t:'「剛剛說過了啦。」',f:()=>{incDone('ask');W.K=clamp(W.K-8);a.cls='sad';later(5,()=>a.cls='');say(a,'……喔。',1600)}},
-   {t:'「我們來看照片。」',s:'坐下來陪一下',f:()=>{incDone('ask');W.K=clamp(W.K+10);W.min+=15;patience(2);say(a,'這是你小時候……',2600)}}]);
+   {t:this.q>2?'「吃過了。{M}呢？」':'「吃過了啦。」',s:'再回答一次',f:()=>{incDone('ask');if(patience(4+this.q))return snap(a,'我剛剛就說過了！');W.K=clamp(W.K+5);W.min+=3;say(a,'那就好。',1600);echo(a,'你回來了。真好。')}},
+   {t:'「剛剛說過了啦。」',f:()=>{incDone('ask');W.K=clamp(W.K-8);W.Pt=clamp(W.Pt+6);a.cls='sad';later(5,()=>a.cls='');say(a,'……喔。',1600);echo(a,'說過了嗎？我怎麼不記得。')}},
+   {t:'「我們來看照片。」',s:'坐下來陪一下',f:()=>{incDone('ask');W.K=clamp(W.K+10);W.min+=15;patience(2);say(a,'這是你小時候……',2600);echo(a,'這孩子小時候好愛哭。')}}]);
   menu('',[{t:'「{M}，最近好嗎？」',f:()=>{W.K=clamp(W.K+3);W.min+=4;say(a,pick(['好啊，都很好。','什麼都好。你工作累不累？']),2200)}},{t:'走開',f:()=>{}}])},
  use(id,r){const c=this.clues[r];
   if(c&&c[id]&&!(id==='kettle'&&!G.f.burnt)){const key=r+id;if(!W.cl.has(key)){W.cl.add(key);tone(440,.3,.05,'triangle');W.tasks[0].n=`哪裡怪怪的？ ${W.cl.size}/3`;W.tasks[0].ok=W.cl.size>=3;
@@ -528,7 +529,7 @@ ACT.c1={intro:'週末傍晚，回{M}家吃飯。報告還有一點要收尾。',
  stand(){stopAll()},
  finish(){this.done=1;const n=W.cl.size;G.f.early=n>=3?1:0;G.f.c1=n;
   const s=n>=3?['回家的捷運上，你查了「記憶力變差」。','下禮拜，你帶{M}去看醫生。']:['你沒多想。{M}本來就比較健忘。','那天的晚飯很好吃。'];
-  if(n>=3){endAct(s,`<img class="mem" src="img/clinic.webp" alt="" style="margin-top:12px"><p style="font-size:15px;color:#a39f9a">醫生說：早期，還好有早點來。</p>`)}else endAct(s)}};
+  if(n>=3){endAct(s,`<img class="mem" src="img/clinic.webp" alt="" style="margin-top:12px"><p style="font-size:15px;color:#a39f9a">醫生說了很多。你只記得一句：慢慢來。</p>`)}else endAct(s)}};
 
 /* ---------- 第二年・患者：錢包 ---------- */
 ACT.p2={intro:'早上九點。今天要去市場。',
@@ -567,7 +568,7 @@ ACT.p2={intro:'早上九點。今天要去市場。',
   thought(pick(['……','嗯？']),900)},
  end(){const w=W.w;w.end=1;G.f.lost=w.st==='found'?0:1;
   if(w.out){const ok=w.bag.filter(x=>w.list.includes(x)).length;G.f.shop=ok;G.f.lost=0;
-   return endAct([`菜籃裡：${w.bag.join('、')||'什麼都沒有'}。`,ok>=3?'都買對了。你一路哼著歌回家。':ok?`要買的是${w.list.join('、')}。你只記得一半。`:'回到家才發現，沒有一樣是要買的。冰箱裡已經有兩把空心菜。'])}
+   return endAct([`菜籃裡：${w.bag.join('、')||'什麼都沒有'}。`,ok>=3?'你一路哼著歌回家。':'菜籃很重。是你自己提回來的。','晚上，{K}用這些菜煮了一鍋湯。'])}
   endAct(w.st==='hidden'?['錢包一直沒找到。','中午{K}回來了。你看她的眼神，跟以前不一樣。']:w.st==='found'?['錢包找到了，但市場已經收了。']:['一個早上就這樣過去了。'])}};
 
 /* ---------- 第二年・照顧者：午休 ---------- */
@@ -585,16 +586,16 @@ ACT.c2={intro:'中午十二點半。{M}打電話來，哭著說家裡遭小偷�
  expire(i){if(i.k==='acc'){i.who.icon='';W.K=clamp(W.K-6);W.Pt=clamp(W.Pt-3)}if(i.k==='call'){W.Wk=0;G.f.missCall=1;thought('老闆打了兩通。',1600)}},
  talk(a){const i=W.inc.find(i=>i.k==='acc');
   if(i)return menu(`「${i.line}」`,[
-   {t:'「我沒有拿！」',f:()=>{incDone('acc');if(patience(8))return snap(a,'我為什麼要拿你的東西！');W.K=clamp(W.K-10);say(a,'那會是誰！',1800)}},
-   {t:'「我們一起找。」',s:'走慢一點，讓{M}跟著',f:()=>{incDone('acc');patience(3);W.K=clamp(W.K+7);this.calm=1;W.min+=2;say(a,'……好。',1400)}},
-   {t:'「我先拿錢給你。」',s:'塞了兩千塊',f:()=>{incDone('acc');W.K=clamp(W.K+4);G.f.paid=1;this.calm=1;say(a,'嗯……',1400)}}]);
+   {t:'「我沒有拿！」',f:()=>{incDone('acc');W.Pt=clamp(W.Pt+5);W.K=clamp(W.K-10);say(a,'那會是誰！',1800);echo(a,'大家都說沒拿。那東西去哪了？')}},
+   {t:'「我們一起找。」',s:'走慢一點，讓{M}跟著',f:()=>{incDone('acc');patience(3);W.K=clamp(W.K+7);this.calm=1;W.min+=2;say(a,'……好。',1400);echo(a,'有人陪我找。')}},
+   {t:'「我先拿錢給你。」',s:'塞了兩千塊',f:()=>{incDone('acc');W.K=clamp(W.K+4);G.f.paid=1;this.calm=1;W.Pt=clamp(W.Pt+3);say(a,'嗯……',1400);echo(a,'有錢就好……可是我的東西呢？')}}]);
   menu('',[{t:'「{M}，你坐一下。」',f:()=>{W.K=clamp(W.K+2);say(a,'我坐不住。',1400)}},{t:'走開',f:()=>{}}])},
  use(id,r,s){if(HIDE.includes(id))return busy(1.1,'翻找……',()=>{
     if(!this.found&&r===this.hide.r&&id===this.hide.id){this.found=1;W.tasks[0].ok=true;W.inc=W.inc.filter(i=>i.k!=='acc');this.m.icon='';SFX.soft();
      const knew=G.f.hide&&G.f.lost;thought(knew?`……在${s.n}裡。`:`${this.item}在${s.n}裡。`,2400);
      return later(.6,()=>menu(`找到${this.item}了。`,[
-      {t:'「你看，你自己放的啦。」',f:()=>{W.K=clamp(W.K-14);this.m.cls='sad';say(this.m,'……我沒有。',2400);G.f.c2='blame'}},
-      {t:'「找到了！可能掉進去了。」',f:()=>{W.K=clamp(W.K+12);say(this.m,'喔！太好了。',2200);G.f.c2='soft'}}]))}
+      {t:'「你看，你自己放的啦。」',f:()=>{W.K=clamp(W.K-14);W.Pt=clamp(W.Pt+8);this.m.cls='sad';say(this.m,'……我沒有。',2400);G.f.c2='blame';echo(this.m,'我真的不記得放過。')}},
+      {t:'「找到了！可能掉進去了。」',f:()=>{W.K=clamp(W.K+12);W.Pt=clamp(W.Pt-4);say(this.m,'喔！太好了。',2200);G.f.c2='soft';later(2.6,()=>thought('說了一個小謊。',2000))}}]))}
     thought(pick(['沒有。','這裡也沒有。','怎麼有一包糖？','三支遙控器……']),1400)});
   if(r==='entrance'&&id==='door'){if(!this.found)return menu('還沒找到。',[{t:'先回公司',s:'{M}一個人在家',f:()=>this.leave(1)},{t:'再找一下',f:()=>{}}]);return this.leave(0)}
   thought('……',800)},
@@ -655,15 +656,15 @@ ACT.c3={intro:'晚上七點半。報告明天早上要交。{M}已經睡了。',
   later(1.5,()=>{SFX.beat();thought('……太安靜了。',2400)});this.lim=W.min+70;W.end=null},
  talk(a){if(this.ph==='found')return;const i=W.inc.find(i=>i.k==='door'||i.k==='med');
   if(i&&i.k==='door')return menu('「我要回家了。」',[
-   {t:'「我陪你走一圈。」',s:'下樓繞一圈再回來',f:()=>{incDone('door');W.min+=25;W.K=clamp(W.K+8);patience(3);this.back()}},
-   {t:'「這裡就是你家啊。」',f:()=>{incDone('door');W.K=clamp(W.K-6);say(a,'這不是我家！',1800);if(patience(6))snap(a,'很晚了，拜託你去睡覺！');this.back()}},
-   {t:'把門反鎖',s:'鑰匙收進口袋',f:()=>{incDone('door');W.K=clamp(W.K-12);G.f.lock=1;shake();say(a,'放我出去！',2000);this.back(14)}}]);
+   {t:'「我陪你走一圈。」',s:'下樓繞一圈再回來',f:()=>{incDone('door');W.min+=25;W.K=clamp(W.K+8);patience(3);echo(a,'晚上的風好涼。');this.back()}},
+   {t:'「這裡就是你家啊。」',f:()=>{incDone('door');W.K=clamp(W.K-6);W.Pt=clamp(W.Pt+3);say(a,'這不是我家！',1800);echo(a,'可是……我家不是這樣的。');this.back()}},
+   {t:'把門反鎖',s:'鑰匙收進口袋',f:()=>{incDone('door');W.K=clamp(W.K-12);W.Pt=clamp(W.Pt+10);G.f.lock=1;say(a,'放我出去！',2000);echo(a,'為什麼要關住我？');later(3.6,()=>thought('至少今晚，可以寫完。',2200));this.back(14)}}]);
   if(i&&i.k==='med'){if(this.box==null)return thought('藥盒還沒分。在廚房桌上。',2200);return menu('吃藥了。',[{t:'「{M}，吃藥囉。」',f:()=>{incDone('med');W.tasks[1].ok=true;G.f.med=this.box>=7?1:.5;say(a,this.box>=7?'這什麼？……好吧。':'今天的藥怎麼長得不一樣？',2000)}}])}
   if(this.ph==='near')return this.found(a);
   menu('',[{t:'「{M}，去睡覺好不好？」',f:()=>{W.K=clamp(W.K+2);this.back()}},{t:'走開',f:()=>{}}])},
  back(extra=0){const m=this.m;later(1+extra,()=>sendNpc(m,'bedroom',45,()=>{m.sit=true;later(rnd(16,22),()=>this.wake())}))},
  use(id,r){
-  if(this.ph==='home'){if(r==='study'&&id==='laptop')return startWork();if(r==='kitchen'&&id==='table'){if(this.box!=null)return thought('藥盒分好了。',1400);return pillbox(n=>{this.box=n;W.min+=10;W.tasks[1].n=`九點吃藥（藥盒 ${n}/8）`})}if(r==='living'&&id==='sofa'){W.resting=true;P.sit=true;return}return thought('……',800)}
+  if(this.ph==='home'){if(r==='study'&&id==='laptop')return startWork();if(r==='kitchen'&&id==='table'){if(this.box!=null)return thought('藥盒分好了。',1400);return pillbox(n=>{this.box=n;W.min+=10;W.tasks[1].n='九點吃藥'})}if(r==='living'&&id==='sofa'){W.resting=true;P.sit=true;return}return thought('……',800)}
   if(r==='entrance'&&id==='door'){W.fogR=22;W.fogC='10,12,30';return goRoom('street',10)}
   if(r==='street'&&id==='store')return thought(G.f.helped?`店員：「剛剛有個{A}說要去${BI().dest[0]}，往市場那邊走了。我有報警。」`:'店員：「好像有個老人家往那邊走。」',3200);
   if(HOUSE.includes(r))return thought(r==='bedroom'?'被子是掀開的。':'不在這裡。',1600);
@@ -672,8 +673,8 @@ ACT.c3={intro:'晚上七點半。報告明天早上要交。{M}已經睡了。',
  enter(r){if(this.ph==='search'&&r==='market'){const m=this.m;m.room='market';m.x=G.f.helped?62:88;m.sit=true;this.ph='near'}
   if(r==='street'||r==='market'){W.fogR=24;W.fogC='10,12,30'}else W.fogR=null},
  found(a){this.ph='found';W.lock=0;menu('{M}坐在收掉的攤子旁邊，很冷的樣子。',[
-   {t:'抱住{M}',f:()=>{W.K=clamp(W.K+18);G.f.c3='hug';say(a,'……你是誰家的孩子？',2600);later(3,()=>this.finish())}},
-   {t:'「你跑去哪了！」',f:()=>{W.K=clamp(W.K-16);G.f.c3='yell';a.cls='sad';say(a,'我要回家……',2400);later(3,()=>this.finish())}}])},
+   {t:'抱住{M}',f:()=>{W.K=clamp(W.K+18);W.Pt=clamp(W.Pt-6);G.f.c3='hug';say(a,'……你是誰家的孩子？',2600);echo(a,'好暖。');later(3,()=>this.finish())}},
+   {t:'「你跑去哪了！」',f:()=>{W.K=clamp(W.K-16);W.Pt=clamp(W.Pt+12);G.f.c3='yell';a.cls='sad';say(a,'我要回家……',2400);echo(a,'這個人好兇。可是眼睛紅紅的。');later(3,()=>this.finish())}}])},
  tick(dt){carTick(dt);
   if(this.ph==='home'&&!this.med&&W.min>=1260){this.med=1;inc({k:'med',ic:'💊',ttl:24,who:this.m})}
   if(this.ph!=='home'){W.Pt=clamp(W.Pt-dt*.2);if(this.ph!=='found'&&W.min>this.lim&&!this.pol){this.pol=1;W.stopped=true;G.f.c3='police';
@@ -686,7 +687,7 @@ ACT.p4={intro:'傍晚。有人在家裡走來走去。',
  init(){setRoom('bedroom');P=actor('p',G.pat,{x:45,sit:true});W.min=1110;W.tscale=.4;
   patStart({fog:3,drain:.45,fogR:44,goal:null});this.clear=0;this.st='idle';this.t=0;
   const c=this.c=actor('c',G.car,{room:'kitchen',x:50,spd:10,talk:'那個人',cls:'stranger'});
-  later(5,()=>sendNpc(c,'bedroom',P.x+12,()=>{say(c,'{M}，洗澡囉。',2400);this.st='ask'}))},
+  later(5,()=>sendNpc(c,'bedroom',P.x+12,()=>{say(c,(G.hp??60)<35?'{M}……洗澡了。':'{M}，洗澡囉。',2400);if((G.hp??60)<35)later(2.6,()=>thought('那個人的聲音，好累。',2200));this.st='ask'}))},
  tick(dt){patTick(dt);this.t+=dt;this.clear-=dt;const c=this.c;c.cls=this.clear>0?'':'stranger';
   if(this.st!=='idle'&&this.st!=='end'&&!c.troom&&c.tx==null&&(c.room!==W.room||Math.abs(c.x-P.x)>16)){c.spd=9;sendNpc(c,W.room,clamp(P.x+(P.x>50?-11:11),6,94))}
   if(this.st!=='end'&&this.t>150)this.end('time')},
@@ -694,7 +695,7 @@ ACT.p4={intro:'傍晚。有人在家裡走來走去。',
  talk(a){if(this.st==='end')return;const sure=this.clear>0;
   const kn=sure||W.C>70?'{K}':W.C>40?scramble(G.kn,.5):'……';
   menu(sure?'是{K}。':'這個人是誰？',[
-   {t:`「${kn}？」`,f:()=>{if(sure||Math.random()<W.C/100){this.clear=20;G.f.rec=1;say(a,'對，{M}，是我。',2200);later(2.4,()=>this.bath())}else{say(a,'是我啊……{K}。',2200);a.cls='stranger';W.C=clamp(W.C-8)}}},
+   {t:`「${kn}？」`,f:()=>{if(sure||Math.random()<(W.C+(G.ks??60)*.3)/100){this.clear=20;G.f.rec=1;say(a,'對，{M}，是我。',2200);later(2.4,()=>this.bath())}else{say(a,'是我啊……{K}。',2200);a.cls='stranger';W.C=clamp(W.C-8)}}},
    {t:'「{S}？」',s:'妹妹？',f:()=>{say(a,'……{M}，我是{K}。',2400);G.f.wrong=1}},
    {t:'「你是誰！出去！」',f:()=>{shake();G.f.push=(G.f.push||0)+1;say(a,'好，好，我在外面。',2000);sendNpc(a,'living',50);this.st='wait';later(10,()=>{this.st='ask'})}}])},
  bath(){menu('「{M}，我們去洗澡。」',[{t:'跟著走',f:()=>this.end('bath')},{t:'「不要。」',f:()=>{say(this.c,'好，等一下再洗。',2000);G.f.refuse=1}}])},
@@ -722,16 +723,16 @@ ACT.c4={intro:'傍晚六點。晚飯、吃藥、洗澡。還有一份明天要�
  expire(i){i.who&&(i.who.icon='');W.K=clamp(W.K-6)},
  talk(a){const i=W.inc.find(i=>i.who===a);
   if(i)return menu(`「${i.line}」`,[
-   {t:'「{M}，是我，{K}。」',s:'蹲下來，看著{M}的眼睛',f:()=>{incDone(i.k);if(patience(5))return snap(a,'我是你的小孩啊！你連我都不認得了嗎！');W.K=clamp(W.K+6);W.min+=4;say(a,'……喔。',1400)}},
-   {t:i.k==='cry'?'「媽媽等一下就來。」':'「我是來幫忙的。」',s:'順著說',f:()=>{incDone(i.k);W.K=clamp(W.K+8);patience(2);say(a,'那就好。',1400)}}]);
+   {t:'「{M}，是我，{K}。」',s:'蹲下來，看著{M}的眼睛',f:()=>{incDone(i.k);if(patience(5))return snap(a,'我是你的小孩啊！你連我都不認得了嗎！');W.K=clamp(W.K+6);W.min+=4;say(a,'……喔。',1400);echo(a,'{K}……好熟的名字。')}},
+   {t:i.k==='cry'?'「媽媽等一下就來。」':'「我是來幫忙的。」',s:'順著說',f:()=>{incDone(i.k);W.K=clamp(W.K+8);patience(4);say(a,'那就好。',1400);later(2.4,()=>thought('被當成陌生人。還是有點酸。',2200))}}]);
   const o=[];if(this.tk('cook').ok&&!this.tk('eat').ok)o.push({t:'「吃飯囉。」',f:()=>{if(Math.random()<W.K/100+.2){sendNpc(a,'kitchen',64,()=>{a.sit=true;a.x=64;busy(4,'一口一口餵……',()=>{this.tk('eat').ok=true;W.K=clamp(W.K+5);later(.5,()=>{a.sit=false;sendNpc(a,'living',30,()=>a.sit=true)})})})}else say(a,'我不餓。剛吃過了。',2000)}});
   if(this.tk('eat').ok&&!this.tk('med').ok)o.push({t:'「吃藥囉。」',f:()=>{if(Math.random()<W.K/100){this.tk('med').ok=true;say(a,'……苦。',1400)}else{say(a,'你要毒我！',1800);W.K=clamp(W.K-4)}}});
   if(this.tk('eat').ok&&!this.tk('bath').ok)o.push({t:'「去洗澡好不好？」',f:()=>this.bath(a)});
   o.push({t:'走開',f:()=>{}});menu('',o)},
  bath(a){menu('「不要！你是誰？」',[
-  {t:'「一定要洗。」',s:'拉著手走',f:()=>{W.K=clamp(W.K-14);patience(6);if(Math.random()<.5)this.bathOk(a);else{shake();say(a,'救命啊！',2000);G.f.c4f=1}}},
-  {t:'哼{M}以前常唱的歌',s:'跟著節拍按',f:()=>hum(n=>{W.K=clamp(W.K+n*2);if(n>=4){G.f.hum=1;this.bathOk(a)}else say(a,'……不要。',1400)})},
-  {t:'等一下再說',f:()=>{}}])},
+  {t:'「一定要洗。」',s:'拉著手走',f:()=>{W.K=clamp(W.K-14);echo(a,'好冷，好可怕。');if(Math.random()<.5)this.bathOk(a);else{shake();say(a,'救命啊！',2000);G.f.c4f=1}}},
+  {t:'哼{M}以前常唱的歌',s:'跟著節拍按',f:()=>hum(n=>{W.K=clamp(W.K+n*2);if(n>=4){G.f.hum=1;echo(a,'這首歌……我會唱。');this.bathOk(a)}else{say(a,'……不要。',1400);later(2,()=>thought('沒關係。明天再試。',1800))}})},
+  {t:'等一下再說',f:()=>{W.Pt=clamp(W.Pt+4);thought('今天不洗，也沒關係。',1800)}}])},
  bathOk(a){busy(5,'洗澡……',()=>{this.tk('bath').ok=true;W.E=clamp(W.E-12);say(a,'好舒服。',1800)})},
  use(id,r){
   if(r==='kitchen'&&id==='stove'&&!this.tk('cook').ok){return busy(2.2,'炒菜……',()=>{this.cook++;W.E=clamp(W.E-3);if(this.cook>=3){this.tk('cook').ok=true;thought('好了。',1200)}else thought(`還要 ${3-this.cook} 道。`,1200)})}
@@ -744,7 +745,7 @@ ACT.c4={intro:'傍晚六點。晚飯、吃藥、洗澡。還有一份明天要�
  tick(dt){carTick(dt);const w=this.tk('work');if(!w.ok&&W.Wk>=W.Wt){w.ok=true;stopAll();P.sit=false}
   if(W.E<=0&&!this.col){this.col=1;W.stopped=true;G.f.collapse=1;flash('#000',2400,1);this.choose(['你在沙發上醒來，已經是早上。','{M}坐在旁邊，幫你蓋了一條毯子。']);}},
  finish(){this.done=1;const n=W.tasks.filter(t=>t.ok).length;G.f.c4=n;
-  this.choose([n>=4?'該做的都做完了。你坐在浴室門口，很久沒站起來。':'還有好幾件事沒做完。明天再說。'])},
+  this.choose([n>=4?'每一件都做了。你坐在浴室門口，很久沒站起來。':'有幾件留到明天。今天就到這裡。'])},
  choose(lines){W.stopped=true;card(`<p class="k">那天晚上</p>${lines.map(x=>`<p>${esc(T(x))}</p>`).join('')}<h2 style="font-size:clamp(20px,3.4vw,28px);margin-top:16px">以後怎麼辦？</h2><div class="opts">${Object.entries(PLACE).map(([k,o])=>`<button data-k="${k}">${esc(T(o.n))}<small>${esc(T(o.s))}</small></button>`).join('')}</div>`,'');
   $('#cbox').querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;G.f.place=k;closeCard();endAct(lines.concat(PLACE[k].l),k==='care'?'<img class="mem" src="img/nursing.webp" alt="" style="margin-top:12px">':'')})}};
 
@@ -768,8 +769,8 @@ ACT.c5={get intro(){return G.f.place==='aide'?'在家工作的一天。看護阿
    thought('……',800)}},
  do(k,t){this.did=this.did||{};if(this.did[k])return thought(t,1800);this.did[k]=1;this.n++;W.K=clamp(W.K+10);SFX.soft();thought(t,3000)},
  talk(a){if(this.n<1)return menu('「{S}，你來啦。」',[
-   {t:'「嗯，我來了。」',f:()=>{W.K=clamp(W.K+10);G.f.c5='play';say(a,'吃飽沒？',1800)}},
-   {t:'「{M}，我是{K}。」',f:()=>{W.K=clamp(W.K-3);G.f.c5='tell';say(a,'{K}？{K}還小啦。',2400)}}]);
+   {t:'「嗯，我來了。」',f:()=>{W.K=clamp(W.K+10);W.Pt=clamp(W.Pt-3);G.f.c5='play';say(a,'吃飽沒？',1800);echo(a,'{S}來看我了。')}},
+   {t:'「{M}，我是{K}。」',f:()=>{W.Pt=clamp(W.Pt+5);G.f.c5='tell';say(a,'{K}？{K}還小啦。',2400);echo(a,'{K}在學校，要記得帶便當。')}}]);
   menu('',[{t:'握著{M}的手',f:()=>{W.stopped=true;endAct(['{M}的手很軟，很暖。','你們就這樣坐到天黑。'])}},{t:'再待一下',f:()=>{}}])},
  tick(dt){carTick(dt)},
  finish(){}};
@@ -792,17 +793,19 @@ ACT.p5={get intro(){return G.f.place&&G.f.place!=='care'?'自己的床。旁邊�
 
 for(const k in ACT)ACT[k]._keys=new Set(Object.keys(ACT[k]));
 /* ================= 結尾 ================= */
+function endMsg(){const ks=G.ks??60,hp=G.hp??60,M=MA();
+  return (ks>=60&&hp>=50?'你們都還留著一點力氣，給彼此。':ks>=60?`你把好多力氣給了${M}。剩下的，記得留給自己。`:hp>=50?`你替自己留了一點力氣。那也是在照顧${M}。`:'你們都很累了。那幾年，誰都沒有放開手。')+'<br>每一個選擇，都是那一天的你，能給的。'}
 function ending(){W.act=null;clearActors();save();
   const F=G.f,K=G.car==='son'?'他':'她';
   const pol=[
    ['kitchen','第一年・一壺茶',F.burnt?'水壺燒乾了。':'茶泡好了。',F.early?'早點發現，早點看醫生。':'那時候，還以為只是健忘。'],
    ['bedroom','第二年・錢包',F.hide?`錢包藏在${F.hide.n}裡。`:'東西一直不見。',F.c2==='soft'?'「找到了，可能掉進去了。」':F.c2==='blame'?'「你自己放的啦。」':'沒找到，先回公司了。'],
-   ['street','第三年・回家的路',F.p3==='home'?`走到了${BI().dest[0]}，那是很久以前的地方。`:'走到腳痠，坐在路邊。',F.c3==='hug'?'找到了，抱住了。':F.c3==='police'?'派出所打來。':'找到了，罵了一句。'],
-   ['living','第四年・你是誰',F.rec?'認出來了，一下下。':'不認得那張臉。',F.collapse?'撐不住，睡著了。':F.c4>=4?'該做的都做完了。':'還有好幾件事沒做完。'],
+   ['street','第三年・回家的路',F.p3==='home'?`走到了${BI().dest[0]}，那是很久以前的地方。`:'走到腳痠，坐在路邊。',F.c3==='hug'?'找到了，抱住了。':F.c3==='police'?'派出所打來。':'找到了，喊了一聲。'],
+   ['living','第四年・你是誰',F.rec?'認出來了，一下下。':'不認得那張臉。',F.collapse?'撐不住，睡著了。':F.c4>=4?'每一件都做了。':'有幾件，留到明天。'],
    [F.place&&F.place!=='care'?'bedroom':'nursing','第五年・燈',F.last?'最後叫出了名字。':'窗邊很亮。',F.c5==='play'?'被叫成別人的名字，就當那個人。':'坐到天黑。']];
   $('#page').classList.add('on');$('#pbox').innerHTML=`<p class="kick" style="text-align:center;letter-spacing:.3em">霧裡的燈</p>
 <div class="polas">${pol.map((p,i)=>`<div class="pola" style="--r:${[-2,1.5,-1,2,-1.5][i]}deg;animation-delay:${i*.25}s"><img src="img/${p[0]}.webp" alt=""><b>${p[1]}</b><p>霧裡：${esc(p[2])}</p><p>燈下：${esc(p[3])}</p></div>`).join('')}</div>
-<p class="endq">你扮演了${esc(G.pn)}，也扮演了${esc(G.kn)}。<br>${PLACE[F.place]?esc(T(PLACE[F.place].e))+'<br>':''}${F.snaps?`你兇過${MA()} ${F.snaps} 次。每次都有原因。`:`你一次都沒有兇${MA()}。那很不容易。`}</p>
+<p class="endq">你扮演了${esc(G.pn)}，也扮演了${esc(G.kn)}。<br>${PLACE[F.place]?esc(T(PLACE[F.place].e))+'<br>':''}${endMsg()}</p>
 <div id="lnt"></div>
 <p class="note">家庭照顧者關懷專線 0800-507-272・長照專線 1966・安心專線 1925</p>
 <div class="row"><button class="btn pri" id="again">換一個家，再走一次</button><button class="btn" id="tob2">去燈火站</button></div>`;
