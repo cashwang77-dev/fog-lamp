@@ -35,7 +35,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ac{position:absolute;bottom:3%;height:44%;transform:translateX(-50%);transition:filter 1.2s,opacity .6s;filter:drop-shadow(0 6px 4px rgba(0,0,0,.35))}
 .ac.sit{height:40%}
 .ac img{height:100%;display:block}
-.ac.walk img{animation:step .42s ease-in-out infinite}
+.ac.walk img{animation:none}
 .ac.flip img{transform:scaleX(-1)}
 .ac.stranger img{filter:blur(3px) brightness(.18) contrast(.8)}
 .ac.sad img{filter:saturate(.4) brightness(.85)}
@@ -50,7 +50,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .malb small{display:block;color:var(--lamp);font-size:12px;letter-spacing:.15em;margin-bottom:4px}
 .ac .ic{position:absolute;left:50%;top:-16%;transform:translateX(-50%);font-size:clamp(18px,3vw,30px);animation:bob 1s ease-in-out infinite}
 @keyframes step{50%{transform:translateY(-3%) rotate(1.2deg)}}
-.ac.flip.walk img{animation:stepf .42s ease-in-out infinite}
+.ac.flip.walk img{animation:none;transform:scaleX(-1)}
 @keyframes stepf{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-3%) rotate(-1.2deg)}}
 @keyframes bob{50%{transform:translate(-50%,-18%)}}
 #fog{transition:opacity 1s}
@@ -271,8 +271,8 @@ let P=null; // player actor
 function actor(id,spr,o={}){const a=Object.assign({id,spr,room:W.room,x:50,dir:1,sit:false,walk:false,cls:'',icon:'',spd:14,tx:null,troom:null,arrive:null},o);
   const el=document.createElement('div');el.className='ac';el.innerHTML=`<img alt=""><span class="ic"></span>`;$('#actors').appendChild(el);a.el=el;W.acts.push(a);return a}
 function clearActors(){$('#actors').innerHTML='';W.acts=[];P=null}
-function sprSrc(a){if(a.walk&&!a.sit){const f=Math.floor(performance.now()/170+(a.ph||0))%4;return `img/${a.spr}_${['w0','st','w1','st'][f]}.webp`}return `img/${a.spr}_${a.sit?'sit':'st'}.webp`}
-['gma','gpa','dau','son'].forEach(k=>['w0','w1'].forEach(w=>{new Image().src=`img/${k}_${w}.webp`}));
+function sprSrc(a){if(a.walk&&!a.sit){const f=Math.floor(performance.now()/95+(a.ph||0)*2)%8;return `img/${a.spr}_w${f}.webp`}return `img/${a.spr}_${a.sit?'sit':'st'}.webp`}
+['gma','gpa','dau','son'].forEach(k=>['w0','w1','w2','w3','w4','w5','w6','w7','st','sit'].forEach(w=>{new Image().src=`img/${k}_${w}.webp`}));
 const later=(s,f)=>W.tm.push({t:s,f});
 function setRoom(r,x){W.room=r;if(P){P.room=r;if(x!=null)P.x=x}
   $('#bg').src=`img/${r==='clinic'?'clinic':r}.webp`;buildSpots();W.act?.enter?.(r)}
@@ -521,7 +521,7 @@ const ACT={};
 
 function runStep(){save();W.stopped=false;W.ended=0;W.tm=[];W.inc=[];W.busy=0;W.lock=0;W.anch={};W.working=W.resting=false;W.extraHud=null;W.onE=null;W.noTp=0;W.nbW=W.nbRead=0;W.mis=0;W.bubs=[];W.tasks=null;$('#stage').classList.remove('sepia');$('#bg').style.filter='';$('#bubbles').innerHTML='';$('#thought').classList.remove('on');
   W.pause=0;$('#menu').classList.remove('on');$('#card').classList.remove('on');W.menuOpen=null;
-  const c=CH[G.ch];if(!c)return ending();const id=(G.ch===0&&G.step===0&&!tutDone())?'tut':c.acts[G.step];if(!id){G.ch++;G.step=0;return runStep()}
+  const c=CH[G.ch];if(!c)return ending();const id=c.acts[G.step];if(!id){G.ch++;G.step=0;return runStep()}
   clearActors();{const a=ACT[id];for(const k of Object.keys(a))if(!a._keys.has(k))delete a[k];a.ready=0;}W.act=ACT[id];W.act.speed=W.act.speed||(()=>W.mode==='pat'?[22,20,17,14,9][G.ch]:carSpeed());
   if(id==='tut')return card(`${scene('living',[G.pat])}<p class="k">開始之前</p><h2>怎麼玩</h2><p>先在家裡走走看。</p><p style="margin-top:10px"><a href="#" id="tskip" style="color:#a39f9a;font-size:14px">跳過</a></p>`,'開始',()=>{ACT.tut.init();ACT.tut.ready=1}),setTimeout(()=>{const k=$('#tskip');if(k)k.onclick=e=>{e.preventDefault();finishTut()}},50);
   if(G.step===0)return chapterCard(c,()=>beginAct(id));beginAct(id)}
