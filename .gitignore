@@ -4,3 +4,5 @@ server/ADMIN_KEY.txt
 *.bak
 _*.jpg
 art_raw/
+promo/short_frames/
+promo/_check.jpg
