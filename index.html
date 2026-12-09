@@ -96,6 +96,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 #card .opts button small{display:block;color:var(--soft);font-size:12.5px;line-height:1.5}
 #card .opts button:hover{border-color:var(--lamp)}
 #ctrl{display:flex;gap:10px;justify-content:center;width:min(100%,720px)}
+#ctrl,#ctrl *,#stage,#stage *{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+#stage input,#stage textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
 #ctrl button{flex:1;min-height:54px;max-width:130px;border-radius:16px;border:1px solid var(--line);background:var(--paper);font-size:22px;touch-action:none}
 #ctrl button.act{background:color-mix(in srgb,var(--lamp) 22%,var(--paper));border-color:var(--lamp)}
 #ctrl button[hidden]{display:none}
@@ -408,7 +410,9 @@ addEventListener('keydown',e=>{if(e.target.matches('input,textarea'))return;
   else if(e.code==='KeyQ')think()});
 addEventListener('keyup',e=>{if(KM[e.code])W.keys[KM[e.code]]=0});
 function hold(id,k){const b=$(id);const on=e=>{e.preventDefault();W.keys[k]=1},off=()=>W.keys[k]=0;
-  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off)}
+  b.addEventListener('pointerdown',on);b.addEventListener('pointerup',off);b.addEventListener('pointerleave',off);b.addEventListener('pointercancel',off);
+  b.addEventListener('touchstart',e=>{e.preventDefault();W.keys[k]=1},{passive:false});b.addEventListener('touchend',e=>{e.preventDefault();off()},{passive:false});b.addEventListener('touchcancel',off)}
+$('#ctrl').addEventListener('contextmenu',e=>e.preventDefault());$('#ctrl').addEventListener('selectstart',e=>e.preventDefault());$('#stage').addEventListener('contextmenu',e=>e.preventDefault());
 hold('#bL','l');hold('#bR','r');$('#bE').onclick=interact;$('#bT').onclick=()=>think();
 $('#stage').addEventListener('click',e=>{if(W.pause||!P||W.busy||W.lock)return;if(e.target.closest('.sp,#menu,#card'))return;const r=$('#stage').getBoundingClientRect();P.tx=clamp((e.clientX-r.left)/r.width*100,3,97)});
 
