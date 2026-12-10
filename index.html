@@ -184,6 +184,15 @@ textarea,.row input{width:100%;font:16px/1.6 "Noto Serif TC",serif;padding:10px 
 .fopt{display:flex;flex-direction:column;gap:8px;max-width:440px;margin:8px auto 0}.fo{background:#3a3428;color:#f3e9d6;border:1px solid #806a44;border-radius:10px;padding:10px 12px;font-size:15px;cursor:pointer;text-align:left}.fo:hover,.fo:focus{background:#58492e}
 .tipc{background:rgba(255,236,190,.08);border-left:3px solid #d9b46a;border-radius:6px;padding:8px 12px;margin:12px auto 0;max-width:460px;text-align:left;font-size:14px;line-height:1.6}.tipc .k{margin:0 0 2px}.tipc p{margin:2px 0 0}.tipc.off{opacity:.4}
 .tipl{max-height:52vh;overflow:auto}
+.ac::before{content:'';position:absolute;left:50%;bottom:-1.5%;width:52%;height:6%;transform:translateX(-50%);background:radial-gradient(ellipse,rgba(0,0,0,.42),rgba(0,0,0,0) 70%);z-index:-1}
+#bg{transition:filter 1.2s,opacity .45s,transform .9s ease-out}#actors,#spots{transition:opacity .45s}
+#stage.fade #bg{transform:scale(1.04)}
+#lit{mix-blend-mode:normal}
+#menu button,#cbox .fo{transition:transform .15s,background-color .2s,box-shadow .2s}
+@media(hover:hover){#menu button:hover,#cbox .fo:hover{transform:translateX(3px);box-shadow:-3px 0 0 #e0a64e}}
+#menu .box>*,#cbox>*{animation:fin .4s cubic-bezier(.2,.7,.2,1) both}#cbox>*:nth-child(2){animation-delay:.06s}#cbox>*:nth-child(3){animation-delay:.12s}#cbox>*:nth-child(n+4){animation-delay:.18s}
+@keyframes fin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#menu .box>*,#cbox>*{animation:none}#bg{transition:none}}
 </style>
 </head>
 <body>
@@ -366,7 +375,7 @@ function step(dt){
       if(W.mis>0)W.mis-=dt;else if(d&&Math.random()<rt*dt){W.mis=rnd(8,14)/10;W.misK=Math.random()<.6?'flip':'stop';if(!W.misSaid||Math.random()<.3){W.misSaid=1;thought(W.misK==='flip'?'……腳往哪裡走？':'腳，停住了。',1600)}}
       if(W.mis>0&&d){if(W.misK==='flip')d=-d;else d=0}}
     if(d){if(P.sit){P.sit=false;W.act?.stand?.()}
-      P.walk=true;P.dir=d;P.x+=d*W.act.speed()*dt;
+      P.walk=true;P.dir=d;P.x+=d*W.act.speed()*dt*runMul(dt);
       const R=ROOM[W.room],ex=W.act.exits?.(W.room)||{L:R.L,R:R.R};
       if(P.x<=3&&ex.L){P.tx=null;const to=W.act.remap?.(ex.L)||ex.L;goRoom(to,94)}
       else if(P.x>=97&&ex.R){P.tx=null;const to=W.act.remap?.(ex.R)||ex.R;goRoom(to,6)}
@@ -406,7 +415,7 @@ function pollPad(){const ps=navigator.getGamepads?[...navigator.getGamepads()].f
 function loop(ts){pollPad();const dt=Math.min(.05,(ts-(W.last||ts))/1000);W.last=ts;if(!W.pause&&W.act?.ready&&!W.stopped)step(dt);if(W.act)draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(AU.bgm&&!AU.bgm.paused){AU.bgm.pause();AU.bgmHid=1}}else if(AU.bgmHid){AU.bgmHid=0;AU.bgm.play().catch(()=>{})}});
-window.FOG={G,W,ACT:()=>ACT,step:(n=60,dt=.05)=>{for(let i=0;i<n;i++)if(!W.pause&&W.act?.ready&&!W.stopped)step(dt);draw()},pick:pickMenu,go:(c,s)=>{G.ch=c;G.step=s;runStep()},near,interact,card:()=>$('#card .go')?.click(),famChat:(c)=>famChat(c),tipAdd:i=>tipAdd(i),renderTips:()=>renderTips(),ending:()=>ending(),endAct:(a,b)=>endAct(a,b)};
+window.FOG={G,W,ACT:()=>ACT,P:()=>P,step:(n=60,dt=.05)=>{for(let i=0;i<n;i++)if(!W.pause&&W.act?.ready&&!W.stopped)step(dt);draw()},pick:pickMenu,go:(c,s)=>{G.ch=c;G.step=s;runStep()},near,interact,card:()=>$('#card .go')?.click(),famChat:(c)=>famChat(c),tipAdd:i=>tipAdd(i),renderTips:()=>renderTips(),ending:()=>ending(),endAct:(a,b)=>endAct(a,b)};
 
 /* ----- 輸入 ----- */
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
@@ -1164,6 +1173,33 @@ const tipsGet=()=>{try{return JSON.parse(localStorage.getItem('fog-tips')||'[]')
 function tipAdd(id){if(!TIPS[id])return '';const s=tipsGet(),nw=!s.includes(id);if(nw){s.push(id);try{localStorage.setItem('fog-tips',JSON.stringify(s))}catch(e){}}
   const[t,x]=TIPS[id];return `<div class="tipc"><p class="k">📖 照顧筆記${nw?'・新的一頁':''}（${s.length}/${TIPK.length}）</p><b>${t}</b><p>${x}</p></div>`}
 function renderTips(){const s=tipsGet();card(`<p class="k">照顧筆記 ${s.length}/${TIPK.length}</p><h2>在霧裡學到的事</h2><div class="tipl">${TIPK.map(k=>s.includes(k)?`<div class="tipc"><b>${TIPS[k][0]}</b><p>${TIPS[k][1]}</p></div>`:`<div class="tipc off"><b>？？？</b><p>玩到這一段就會翻開。</p></div>`).join('')}</div><p class="note">長照專線 1966・失智症關懷專線 0800-474-580・家庭照顧者關懷專線 0800-507-272</p>`,'闔上',()=>titleScreen())}
+
+/* ----- v6 畫面與操作大進化 ----- */
+const LX={run:0,hold:0,mote:Array.from({length:22},()=>({x:Math.random(),y:Math.random(),s:.4+Math.random()*.6,p:Math.random()*6.3})),wisp:Array.from({length:7},(_,i)=>({x:Math.random(),y:.3+Math.random()*.6,r:.25+Math.random()*.25,v:(Math.random()<.5?-1:1)*(.006+Math.random()*.01),p:i}))};
+{const mk=id=>{const c=document.createElement('canvas');c.id=id;c.style.cssText='position:absolute;inset:0;width:100%;height:100%;pointer-events:none';return c};
+ LX.lc=mk('lit');LX.wc=mk('wisp');$('#fog').before(LX.lc);$('#fog').after(LX.wc)}
+addEventListener('keydown',e=>{if(e.key==='Shift')LX.run=1;if($('#card').classList.contains('on')&&/^Digit[1-9]$/.test(e.code)&&!e.target.matches('input,textarea')){const bs=[...$('#cbox').querySelectorAll('button:not([disabled])')];const b=bs[+e.code.slice(5)-1];if(b&&bs.length>1&&bs.length<=9){e.preventDefault();b.click()}}});
+addEventListener('keyup',e=>{if(e.key==='Shift')LX.run=0});
+const runMul=dt=>{if(W.mode!=='car'||!P)return 1;const k=W.keys,d=(k.r||k.gr?1:0)-(k.l||k.gl?1:0);LX.hold=d&&!W.busy&&!W.lock?LX.hold+dt:0;
+  const gx=(()=>{try{const g=[...navigator.getGamepads()].find(x=>x);return g&&(g.buttons[7]?.pressed||g.buttons[5]?.pressed)}catch(e){return false}})();
+  return LX.run||gx||LX.hold>1.1?1.55:1};
+function lsz(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}return[w,h]}
+function drawLit(ts){const c=LX.lc,[w,h]=lsz(c),g=c.getContext('2d');g.clearRect(0,0,w,h);if(!W.act||!P||$('#stage').classList.contains('sepia'))return;
+  const m=((W.min??720)%1440+1440)%1440,night=m>=1110||m<330,dusk=m>=960&&m<1110,morn=m>=330&&m<600,px=P.x/100*w,py=h*.62;
+  if(night){const a=W.mode==='pat'?.5:.42;g.fillStyle=`rgba(8,12,34,${a})`;g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-out';
+    const R=w*(W.mode==='pat'?.22:.3),gr=g.createRadialGradient(px,py,0,px,py,R);gr.addColorStop(0,'rgba(0,0,0,.95)');gr.addColorStop(.55,'rgba(0,0,0,.6)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    g.globalCompositeOperation='lighter';const fl=.9+.1*Math.sin(ts*.006)*Math.sin(ts*.0023),gw=g.createRadialGradient(px,py,0,px,py,R*.8);gw.addColorStop(0,`rgba(255,190,110,${.2*fl})`);gw.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=gw;g.fillRect(0,0,w,h)}
+  else{const tint=dusk?[255,140,60,.16]:morn?[255,214,150,.1]:[255,245,225,.04];g.globalCompositeOperation='soft-light';g.fillStyle=`rgba(${tint.join(',')})`;g.fillRect(0,0,w,h);
+    g.globalCompositeOperation='lighter';const sh=dusk?.09:morn?.08:.035,ang=dusk?-.5:morn?.45:.15,x0=dusk?w*.92:w*.12;
+    for(let i=0;i<3;i++){const sway=Math.sin(ts*.0003+i)*.02*w,x=x0+(i-1)*w*.07+sway;g.save();g.translate(x,-h*.05);g.rotate(ang);const gr=g.createLinearGradient(0,0,0,h*1.2);gr.addColorStop(0,`rgba(255,225,170,${sh})`);gr.addColorStop(1,'rgba(255,225,170,0)');g.fillStyle=gr;g.fillRect(-w*.03*(1+i*.4),0,w*.06*(1+i*.4),h*1.3);g.restore()}}
+  g.globalCompositeOperation='lighter';for(const o of LX.mote){o.y-=.00002*o.s*16;o.x+=Math.sin(ts*.0005+o.p)*.00006;if(o.y<0){o.y=1;o.x=Math.random()}
+    const a=(.25+.25*Math.sin(ts*.002+o.p*3))*o.s*(night?.7:1);g.fillStyle=`rgba(255,236,200,${a})`;g.beginPath();g.arc(o.x*w,o.y*h,1.2*o.s*(w/900),0,7);g.fill()}
+  g.globalCompositeOperation='source-over'}
+function drawWisp(ts){const c=LX.wc,[w,h]=lsz(c),g=c.getContext('2d');g.clearRect(0,0,w,h);if(W.mode!=='pat'||W.fogR==null||!P)return;
+  const lv=(typeof fogLvl==='function'?fogLvl():1)+(W.C<40?1:0),col=W.fogC||'233,231,239';if(lv<=0)return;
+  for(const o of LX.wisp){o.x+=o.v*.016;if(o.x<-.4)o.x=1.4;if(o.x>1.4)o.x=-.4;const x=o.x*w,y=(o.y+Math.sin(ts*.0004+o.p)*.03)*h,r=o.r*w,d=Math.abs(o.x-P.x/100);
+    const a=Math.min(.32,.07*lv)*Math.min(1,d*2.2+.15),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.beginPath();g.ellipse(x,y,r,r*.45,0,0,7);g.fill()}}
+{const _d=draw;draw=function(){_d();const ts=performance.now();try{drawLit(ts);drawWisp(ts)}catch(e){}}}
 
 titleScreen();
 })();
