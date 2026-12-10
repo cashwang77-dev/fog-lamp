@@ -178,6 +178,12 @@ textarea,.row input{width:100%;font:16px/1.6 "Noto Serif TC",serif;padding:10px 
 /* 手機：遊戲畫面太矮，卡片與選單改成全螢幕，照片不會被截掉 */
 @media(max-width:900px),(max-height:520px){#card{position:fixed;z-index:50;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}#menu.on{position:fixed;z-index:50;padding:0 12px max(14px,env(safe-area-inset-bottom))}#card .in{width:100%}#card .scn{width:100%}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
+.fchat{display:flex;flex-direction:column;gap:8px;margin:12px auto;max-width:440px;text-align:left}
+.fb{align-self:flex-start;max-width:85%;background:#2b2f36;border-radius:14px 14px 14px 4px;padding:7px 12px;font-size:15px;line-height:1.5}
+.fb b{display:block;font-size:12px;opacity:.6;font-weight:500}.fb.me{align-self:flex-end;background:#5a4a2e;border-radius:14px 14px 4px 14px}
+.fopt{display:flex;flex-direction:column;gap:8px;max-width:440px;margin:8px auto 0}.fo{background:#3a3428;color:#f3e9d6;border:1px solid #806a44;border-radius:10px;padding:10px 12px;font-size:15px;cursor:pointer;text-align:left}.fo:hover,.fo:focus{background:#58492e}
+.tipc{background:rgba(255,236,190,.08);border-left:3px solid #d9b46a;border-radius:6px;padding:8px 12px;margin:12px auto 0;max-width:460px;text-align:left;font-size:14px;line-height:1.6}.tipc .k{margin:0 0 2px}.tipc p{margin:2px 0 0}.tipc.off{opacity:.4}
+.tipl{max-height:52vh;overflow:auto}
 </style>
 </head>
 <body>
@@ -400,7 +406,7 @@ function pollPad(){const ps=navigator.getGamepads?[...navigator.getGamepads()].f
 function loop(ts){pollPad();const dt=Math.min(.05,(ts-(W.last||ts))/1000);W.last=ts;if(!W.pause&&W.act?.ready&&!W.stopped)step(dt);if(W.act)draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(AU.bgm&&!AU.bgm.paused){AU.bgm.pause();AU.bgmHid=1}}else if(AU.bgmHid){AU.bgmHid=0;AU.bgm.play().catch(()=>{})}});
-window.FOG={G,W,ACT:()=>ACT,step:(n=60,dt=.05)=>{for(let i=0;i<n;i++)if(!W.pause&&W.act?.ready&&!W.stopped)step(dt);draw()},pick:pickMenu,go:(c,s)=>{G.ch=c;G.step=s;runStep()},near,interact,card:()=>$('#card .go')?.click()};
+window.FOG={G,W,ACT:()=>ACT,step:(n=60,dt=.05)=>{for(let i=0;i<n;i++)if(!W.pause&&W.act?.ready&&!W.stopped)step(dt);draw()},pick:pickMenu,go:(c,s)=>{G.ch=c;G.step=s;runStep()},near,interact,card:()=>$('#card .go')?.click(),famChat:(c)=>famChat(c),tipAdd:i=>tipAdd(i),renderTips:()=>renderTips(),ending:()=>ending(),endAct:(a,b)=>endAct(a,b)};
 
 /* ----- 輸入 ----- */
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
@@ -546,7 +552,7 @@ function endAct(summary,extra){W.stopped=true;W.act.done=1;
   G.log.push({ch:G.ch,step:G.step,s:summary});
   const isC=CH[G.ch].acts[G.step][0]==='c';
   if(isC){G.fat=clamp(G.fat+(100-W.E)/5+(100-W.Pt)/8,0,60);G.f['K'+G.ch]=Math.round(W.K);G.ks=Math.round(W.K);G.hp=Math.round(W.Pt);extra=(extra||'')+`<div style="display:flex;gap:18px;justify-content:center;margin-top:14px;opacity:.85">${meter(MA()+'的安心',W.K)}${meter('你的心力',W.Pt)}</div>`}
-  const next=()=>{G.step++;G.supNow=null;if(isC&&G.ch<3&&G.step>=CH[G.ch].acts.length)supportPick(()=>runStep());else runStep()};
+  const id0=CH[G.ch].acts[G.step];extra=(extra||'')+tipAdd(id0);const next=()=>{G.step++;G.supNow=null;const go2=()=>{if(isC&&G.ch<3&&G.step>=CH[G.ch].acts.length)supportPick(()=>runStep());else runStep()};if(isC&&G.ch<4&&!G.f['fam'+G.ch])famChat(go2);else go2()};
   card(`${scene(W.room,isC?[[G.pat,1],G.car]:[G.pat,G.car],isNight())}<p class="k">${hm(W.min)}</p>${summary.map(s=>`<p>${esc(T(s))}</p>`).join('')}${extra||''}`,'繼續',next)}
 const SUP=[
  {k:'respite',n:'喘息服務',s:'有人來顧幾個小時，你去睡一覺。'},
@@ -1007,6 +1013,7 @@ function ending(){W.act=null;clearActors();save();
    ['street','第三年・回家的路',F.p3==='home'?`走到了${BI().dest[0]}，那是很久以前的地方。`:'走到腳痠，坐在路邊。',F.c3==='hug'?'找到了，抱住了。':F.c3==='police'?'派出所打來。':'找到了，喊了一聲。'],
    ['living','第四年・你是誰',F.rec?'認出來了，一下下。':'不認得那張臉。',F.collapse?'撐不住，睡著了。':F.c4>=4?'每一件都做了。':'有幾件，留到明天。'],
    [F.place&&F.place!=='care'?'bedroom':'nursing','第五年・燈',F.last?'最後叫出了名字。':'窗邊很亮。',F.c5==='play'?'被叫成別人的名字，就當那個人。':'坐到天黑。']];
+  if(F.fam0!=null||F.fam!=null)pol.push(['kitchen','家人群組',(F.fam||0)>=5?'「這週換我。」':(F.fam||0)>=2?'有人問你：還好嗎？':'群組很安靜。',(F.fam||0)>=2?'說出口，就不是一個人扛。':'很多話，沒有打出來。']);
   if(F.after)pol.push(['living','之後・空房子',`收好了${F.after}樣東西。`,'燈亮著。']);
   albAdd('e',PLACE[F.place]?F.place:'care',T((PLACE[F.place]||PLACE.care).e));if(F.last)albAdd('e','last','最後，叫出了名字。');
   const WHO=[[G.pat,G.car],[G.pat],[G.pat,G.car],[[G.pat,1],G.car],[[G.pat,1],G.car],[[G.car,1]]];
@@ -1032,7 +1039,7 @@ ${sv?`<button class="big" id="cont">繼續（${CH[sv.ch]?CH[sv.ch].n:'結尾'}�
 <label>名字<input id="ipn" maxlength="4" value="${esc(G.pn)}"></label><label>以前的工作</label><div class="chips" style="margin:4px 0 0">${Object.entries(BIO).map(([k,b])=>`<button data-b="${k}" aria-pressed="${G.bio===k}">${b.n}</button>`).join('')}<button data-b="own" aria-pressed="${G.bio==='own'}">自己填</button></div>${G.bio==='own'?`<label>以前做什麼<input id="ijob" maxlength="8" placeholder="例如：理髮師" value="${esc(G.job||'')}"></label>`:''}</fieldset>
 <fieldset><legend>照顧的人</legend><div class="chips" style="margin:0 0 8px">${Object.entries(REL).map(([k,n])=>`<button data-r="${k}" aria-pressed="${(G.rel||'child')===k}">${n}</button>`).join('')}</div><div class="who">${G.rel==='spouse'?`<button aria-pressed="true"><img src="img/${G.car}_st.webp" alt="">${G.car==='gpa'?'老伴（他）':'老伴（她）'}</button>`:['dau','son'].map(k=>`<button data-c="${k}" aria-pressed="${G.car===k}"><img src="img/${k}_st.webp" alt="">${k==='dau'?'女生':'男生'}</button>`).join('')}</div>
 <label>現在的工作</label><div class="chips" style="margin:4px 0 8px">${Object.entries(CJ).map(([k,b])=>`<button data-j="${k}" aria-pressed="${G.cj===k}">${b.n}</button>`).join('')}<button data-j="own" aria-pressed="${G.cj==='own'}">自己填</button></div>${G.cj==='own'?`<label>做什麼<input id="icjob" maxlength="8" placeholder="例如：廚師" value="${esc(G.cjob||'')}"></label>`:''}<label>小名<input id="ikn" maxlength="4" value="${esc(G.kn)}"></label></fieldset></div>
-<button class="big" id="start">${sv?'重新開始':'開始'}</button><button class="ghost" id="tb">燈火站</button><button class="ghost" id="talb">回憶相簿 ${albN().join('/')}</button>
+<button class="big" id="start">${sv?'重新開始':'開始'}</button><button class="ghost" id="tb">燈火站</button><button class="ghost" id="talb">回憶相簿 ${albN().join('/')}</button><button class="ghost" id="ttip">照顧筆記 ${tipsGet().length}/${TIPK.length}</button>
 <p class="howto">電腦：← → 走路・E 互動・Q 想一想・Esc 暫停・選單可用 ↑ ↓<br>手機：◀ ▶ 走路，也可以點地板；✋ 互動；💭 想一想<br>手把：左類比／十字鍵走路・A 互動・X／Y 想一想・Start 暫停<br>一輪約 25～35 分鐘，進度會自動存。</p>`;
   t.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{G.pat=b.dataset.p;G.pn=pick(FN[G.pat]);G.sib=pick(SIB[G.pat]);fixCar();titleScreen()});
   t.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{G.car=b.dataset.c;G.kn=pick(KID[G.car]);titleScreen()});
@@ -1041,7 +1048,7 @@ ${sv?`<button class="big" id="cont">繼續（${CH[sv.ch]?CH[sv.ch].n:'結尾'}�
   $('#ipn').oninput=e=>G.pn=e.target.value.trim()||G.pn;if($('#ijob'))$('#ijob').oninput=e=>G.job=e.target.value.trim();if($('#icjob'))$('#icjob').oninput=e=>G.cjob=e.target.value.trim();t.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{G.cj=b.dataset.j;titleScreen()});$('#ikn').oninput=e=>G.kn=e.target.value.trim()||G.kn;
   $('#start').onclick=()=>{Object.assign(G,{ch:0,step:0,f:{},sup:[],fat:0,log:[],notes:[],plan:null,life:0,mem:{},v:4});t.style.display='none';if(!AU.on)$('#tSound').click();runStep()};
   if(sv)$('#cont').onclick=()=>{if((sv.v||0)<4){if(sv.ch<4&&sv.step>0)sv.step++;sv.v=4}Object.assign(G,sv);t.style.display='none';if(!AU.on)$('#tSound').click();runStep()};
-  $('#tb').onclick=renderBoard;$('#talb').onclick=renderAlbum}
+  $('#tb').onclick=renderBoard;$('#talb').onclick=renderAlbum;$('#ttip').onclick=renderTips}
 $('#tHome').onclick=()=>{$('#page').classList.remove('on');titleScreen()};
 $('#tBoard').onclick=renderBoard;
 
@@ -1114,6 +1121,49 @@ function endNote(box){const persp=Math.random()<.5?'patient':'carer';
     try{const r=await api('/note',{text,persp:'carer'});if(r.ok){B.mine.n.push(r.id);saveMine();$('#nmsg').textContent='留下了。會有人在結尾看到它。';$('#ntx').disabled=true}else{$('#nmsg').textContent=r.err;$('#nsend').disabled=false}}
     catch(e){$('#nmsg').innerHTML=offline();$('#nsend').disabled=false}};
   get()}
+
+/* ----- v5 家人群組＋照顧筆記 ----- */
+const FAMW=()=>G.rel==='spouse'?'女兒':G.rel==='child'||!G.rel?'大哥':'表姊';
+const FAM=[
+ {m:[['W','{M}最近還好嗎？上次電話裡，同一件事問了我兩次。'],['阿姨','年紀大了都這樣啦，我也常忘東忘西 😂']],
+  o:[{t:'「水壺燒乾了。我想帶{M}去看醫生。」',r:[['W','要掛哪一科？我幫你查，記憶門診好像有。']],fam:2,fat:-4},
+     {t:'「還好啦，就是有點累。」',r:[['阿姨','那就好！多休息喔 🌸']],fam:0,fat:3},
+     {t:'（已讀，沒有回）',r:[['W','？']],fam:-1,fat:2}]},
+ {m:[['W','{M}剛打給我，說你拿了她的錢。到底怎麼回事？']],
+  o:[{t:'「找不到東西，會以為被偷。醫生說這是病的一部分。」',r:[['W','……我不知道是這樣。剛剛口氣不好，對不起。']],fam:2,fat:-3},
+     {t:'「你又不在，你懂什麼。」',r:[['W','好啦，算我多問。']],fam:-1,fat:2},
+     {t:'「我會處理。」',r:[],fam:0,fat:3}]},
+ {m:[['阿姨','聽說{M}走丟了？怎麼不看好一點！'],['W','要不要考慮請人來幫忙？錢我出一半。']],
+  o:[{t:'「好，我們一起分擔。」',r:[['W','我下週先匯過去。辛苦你了。']],fam:2,fat:-5},
+     {t:'「我自己可以。」',r:[['W','……好，需要再說。']],fam:0,fat:4},
+     {t:'「看好？我每天都在看。」',r:[['W','阿姨不是那個意思。你真的辛苦了。'],['阿姨','對不起啦，我是擔心 🙏']],fam:1,fat:1}]},
+ {m:G=>G.f.fam>=3?[['W','我下週末回去，換你休息兩天。']]:[['W','最近比較忙，下個月再回去看{M}。']],
+  o:G=>G.f.fam>=3?[{t:'「真的？謝謝。」',r:[['W','早該這樣了。']],fam:1,fat:-8},{t:'「不用啦，你忙你的。」',r:[['W','那……有事打給我。']],fam:0,fat:3}]
+   :[{t:'「我真的撐不住了。」',r:[['W','……我請假，這週就回去。']],fam:2,fat:-6},{t:'「沒關係。」',r:[],fam:0,fat:3},{t:'「隨便你。」',r:[],fam:-1,fat:2}]}];
+function famChat(cb){const ch=G.ch,d=FAM[ch];if(!d)return cb();G.f.fam=G.f.fam||0;
+  const ms=typeof d.m==='function'?d.m(G):d.m,os=typeof d.o==='function'?d.o(G):d.o;
+  const who=w=>w==='W'?FAMW():w;
+  const bub=(w,s,me)=>`<div class="fb${me?' me':''}"><b>${me?'你':esc(who(w))}</b><span>${esc(T(s))}</span></div>`;
+  const head=`<p class="k">${CH[ch].n}・晚上十一點</p><h2 style="font-size:clamp(18px,3vw,26px)">📱 家人群組</h2>`;
+  card(`${head}<div class="fchat">${ms.map(([w,s])=>bub(w,s)).join('')}</div><div class="fopt">${os.map((o,i)=>`<button class="fo" data-i="${i}">${esc(T(o.t))}</button>`).join('')}</div>`);
+  setTimeout(()=>{const bs=[...document.querySelectorAll('#cbox .fo')];bs[0]?.focus();bs.forEach(b=>b.onclick=()=>{const o=os[+b.dataset.i];
+    G.f.fam+=o.fam;G.fat=clamp(G.fat+o.fat,0,60);G.f['fam'+ch]=+b.dataset.i+1;save();closeCard();
+    card(`${head}<div class="fchat">${ms.map(([w,s])=>bub(w,s)).join('')}${bub('',o.t.replace(/^（.*）$/,'（已讀）'),1)}${o.r.map(([w,s])=>bub(w,s)).join('')}</div><p class="note" style="opacity:.75">${o.fat<0?'說出口之後，肩膀好像輕了一點。':'手機放下，房間很安靜。'}</p>`,'繼續',cb)})},40)}
+const TIPS={p1:['忘記剛發生的事','失智初期最常見的是「近期記憶」變差；很久以前的事，反而記得很清楚。'],
+ c1:['及早就醫','記憶變差不一定是失智：甲狀腺、維生素 B12 不足、憂鬱也可能造成。可以先看神經內科或精神科的記憶門診。'],
+ p2:['「東西被偷了」','找不到東西時，大腦會補上「被偷了」這個解釋。這是病的一部分，不是故意冤枉人。'],
+ c2:['先不爭對錯','與其證明「是你自己放的」，不如說「我陪你找」。先照顧情緒，事情比較容易過去。'],
+ p3:['熟悉的路變陌生','空間定向能力退化，會在熟悉的地方迷路，常常走向很久以前住過的地方。'],
+ c3:['預防走失','可以向失智症協會申請愛心手鍊、到警察局做指紋捺印建檔，衣服或包包放上聯絡電話。'],
+ p4:['認不得臉','中後期可能認不出家人，把子女當成自己的兄弟姊妹。名字會先忘，感覺留得比較久。'],
+ c4:['照顧者也要被照顧','長照專線 1966 可以申請喘息服務、日間照顧。撐不住的時候，家庭照顧者關懷專線 0800-507-272。'],
+ c5:['走進他的世界','被叫錯名字時，順著回應往往比糾正更讓人安心。陪伴本身就是照顧。'],
+ p5:['情緒會留下來','就算記不得你來過，被陪伴時的安心感，會在身上留一段時間。']};
+const TIPK=Object.keys(TIPS);
+const tipsGet=()=>{try{return JSON.parse(localStorage.getItem('fog-tips')||'[]')}catch(e){return[]}};
+function tipAdd(id){if(!TIPS[id])return '';const s=tipsGet(),nw=!s.includes(id);if(nw){s.push(id);try{localStorage.setItem('fog-tips',JSON.stringify(s))}catch(e){}}
+  const[t,x]=TIPS[id];return `<div class="tipc"><p class="k">📖 照顧筆記${nw?'・新的一頁':''}（${s.length}/${TIPK.length}）</p><b>${t}</b><p>${x}</p></div>`}
+function renderTips(){const s=tipsGet();card(`<p class="k">照顧筆記 ${s.length}/${TIPK.length}</p><h2>在霧裡學到的事</h2><div class="tipl">${TIPK.map(k=>s.includes(k)?`<div class="tipc"><b>${TIPS[k][0]}</b><p>${TIPS[k][1]}</p></div>`:`<div class="tipc off"><b>？？？</b><p>玩到這一段就會翻開。</p></div>`).join('')}</div><p class="note">長照專線 1966・失智症關懷專線 0800-474-580・家庭照顧者關懷專線 0800-507-272</p>`,'闔上',()=>titleScreen())}
 
 titleScreen();
 })();
