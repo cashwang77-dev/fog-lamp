@@ -8,6 +8,7 @@
 <meta property="og:image" content="https://cashwang77-dev.github.io/fog-lamp/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta property="og:description" content="輪流扮演記憶起霧的人，和照顧他的人。同一天，兩邊各自盡力。">
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#14121a"><link rel="apple-touch-icon" href="icon192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -129,6 +130,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 /* 燈火站與結尾 */
 #page{position:fixed;inset:48px 0 0;z-index:45;overflow:auto;background:var(--bg);display:none}
 #page.on{display:block}
+body:has(#title:not([style*="none"])):has(#card.on) #wrap{z-index:46}body:has(#title:not([style*="none"])):has(#card.on) #card{position:fixed;inset:48px 0 0;z-index:50;background:#101219}body:has(#title:not([style*="none"])):has(#card.on) #wrap>:not(#stage){visibility:hidden}
 #page .in{max-width:760px;margin:0 auto;padding:18px 14px 80px}
 .card{border:1px solid var(--line);border-radius:16px;padding:14px 16px;background:var(--tint);margin:12px 0}
 .kick{font-size:13px;color:var(--soft)}
@@ -1215,6 +1217,44 @@ function drawWisp(ts){const c=LX.wc,[w,h]=lsz(c),g=c.getContext('2d');g.clearRec
   for(const o of LX.wisp){o.x+=o.v*.016;if(o.x<-.4)o.x=1.4;if(o.x>1.4)o.x=-.4;const x=o.x*w,y=(o.y+Math.sin(ts*.0004+o.p)*.03)*h,r=o.r*w,d=Math.abs(o.x-P.x/100);
     const a=Math.min(.32,.07*lv)*Math.min(1,d*2.2+.15),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.beginPath();g.ellipse(x,y,r,r*.45,0,0,7);g.fill()}}
 {const _d=draw;draw=function(){_d();const ts=performance.now();try{drawLit(ts);drawWisp(ts)}catch(e){}}}
+
+/* ===== v7 大進化：喘口氣・照顧資源手冊・這幾年・PWA ===== */
+const RES=[
+ {k:'1966',c:0,n:'1966 長照專線',s:'撥 1966 申請長照需要等級評估，可以用到居家照顧、日間照顧、喘息、交通接送、輔具等服務。'},
+ {k:'self',c:0,n:'照顧者也要被照顧',s:'睡眠、吃飯、看自己的醫生。會累、會生氣，不代表不夠愛。'},
+ {k:'0800',c:1,n:'失智症關懷專線 0800-474-580',s:'「失智時，我幫您」。不知道下一步怎麼辦的時候，可以打去問。'},
+ {k:'diag',c:1,n:'失智共同照護中心',s:'確診後有個案管理師協助，連結醫療、社區據點與照顧資源。'},
+ {k:'lost',c:2,n:'預防走失：手鍊・指紋建檔',s:'可以申請有編號與協尋電話的愛心手鍊，也可以到警察局做指紋建檔；衣服上縫聯絡方式也有用。'},
+ {k:'cafe',c:3,n:'家屬支持團體・失智據點',s:'社區失智據點有活動可以參加；家屬團體裡，有人走過一樣的路。'},
+ {k:'respite',c:9,n:'喘息服務',s:'經長照評估後有喘息額度，可以居家喘息或到機構短暫住幾天，讓照顧者休息。'},
+ {k:'day',c:9,n:'日間照顧中心',s:'白天到中心參加活動、有人陪伴，傍晚回家，像上學一樣。'},
+ {k:'law',c:4,n:'意定監護・預立醫療決定',s:'趁還能表達意願時，一起談好以後由誰幫忙做決定、想要怎樣被照顧。'}];
+const resGot=()=>{let o={};try{o=JSON.parse(localStorage.getItem('fog-res')||'{}')}catch(e){}
+  for(const r of RES)if((r.c<9&&(G.ch||0)>=r.c&&(G.ch>0||G.step>0||r.c===0))||(r.c===9&&(G.sup||[]).includes(r.k)))o[r.k]=1;
+  try{localStorage.setItem('fog-res',JSON.stringify(o))}catch(e){}return o};
+function resBook(cb){const o=resGot(),n=RES.filter(r=>o[r.k]).length;
+  card(`<p class="k">照顧資源手冊　${n}/${RES.length}</p><div style="text-align:left;max-height:56vh;overflow:auto">${RES.map(r=>o[r.k]?`<div style="padding:9px 4px;border-bottom:1px solid var(--line)"><b style="color:var(--lamp)">${esc(r.n)}</b><p style="font-size:14px;margin:4px 0 0">${esc(r.s)}</p></div>`:`<div style="padding:9px 4px;border-bottom:1px solid var(--line);opacity:.45">？？？　<small>${r.c===9?'找過這種幫手後解鎖':'走到更後面的年份解鎖'}</small></div>`).join('')}</div><p style="font-size:12px;opacity:.6;margin-top:8px">資訊為一般說明，實際服務以各縣市長照中心公告為準。</p>`,'收起來',cb)}
+function years(cb){const L=G.log||[];const by={};for(const l of L)(by[l.ch]=by[l.ch]||[]).push(l);
+  card(`<p class="k">這幾年</p><div style="text-align:left;max-height:56vh;overflow:auto">${Object.keys(by).length?Object.keys(by).map(c=>`<div style="padding:8px 0;border-bottom:1px solid var(--line)"><b style="color:var(--lamp)">${esc((CH[c]||{}).n||'')}・${esc((CH[c]||{}).t||'')}</b>${by[c].map(l=>`<p style="font-size:14px;margin:4px 0 0">${esc(T((l.s||[])[0]||''))}</p>`).join('')}</div>`).join(''):'<p>故事才剛開始。</p>'}</div>`,'收起來',cb)}
+function breathe(box,done){let r=0,ph='in',t0=0,on=0,sc=.5,tm;const need=3;
+  box.innerHTML=`<div style="margin:12px auto 4px;width:120px;height:120px;display:grid;place-items:center"><div id="bc" style="width:120px;height:120px;border-radius:50%;background:radial-gradient(circle,rgba(255,206,130,.55),rgba(255,206,130,.08));transform:scale(.5);transition:transform .1s linear"></div></div><p id="bt" style="font-size:15px">按住按鈕，慢慢吸氣。</p><button id="bb" style="padding:12px 20px;border-radius:999px;border:1px solid var(--lamp);background:var(--tint);font-size:16px;touch-action:none">按住・吸氣</button><p id="bn" style="font-size:13px;opacity:.7">0 / ${need}</p>`;
+  const bc=box.querySelector('#bc'),bt=box.querySelector('#bt'),bb=box.querySelector('#bb'),bn=box.querySelector('#bn');
+  const tick=()=>{const d=(performance.now()-t0)/1000;sc=on?Math.min(1.25,.5+d*.19):Math.max(.5,sc-.05*.75);bc.style.transform=`scale(${sc})`;
+    if(on&&d>=4){bt.textContent='好，可以放開，慢慢吐氣。'}
+    if(!on&&ph==='out'&&d>=3.5){r++;bn.textContent=`${r} / ${need}`;tone(520+r*80,.25,.03);ph='in';if(r>=need){clearInterval(tm);finish();return}bt.textContent='再一次。按住，吸氣。'}};
+  const down=e=>{e.preventDefault();if(ph!=='in'||on)return;on=1;t0=performance.now();bb.textContent='吸——';bt.textContent='吸氣……'};
+  const up=()=>{if(!on)return;on=0;const d=(performance.now()-t0)/1000;if(d<2.5){bt.textContent='再久一點點。按住，慢慢吸。';bb.textContent='按住・吸氣';return}ph='out';t0=performance.now();bb.textContent='吐——';bt.textContent='吐氣……'};
+  bb.addEventListener('pointerdown',down);addEventListener('pointerup',up);bb.addEventListener('keydown',e=>{if(e.key===' '||e.key==='Enter')down(e)});bb.addEventListener('keyup',up);
+  const finish=()=>{removeEventListener('pointerup',up);G.fat=clamp((G.fat||0)-5,0,60);G.br=(G.br||0)+1;save();box.innerHTML=`<p style="color:var(--lamp)">肩膀鬆了一點。</p><p style="font-size:14px;opacity:.8">（你的疲累 −5。累積喘了 ${G.br} 口氣。）</p>`;done&&done()};
+  tm=setInterval(tick,50)}
+{const _e=endAct;endAct=function(summary,extra){const isC=(CH[G.ch].acts[G.step]||'')[0]==='c';const r=_e(summary,extra);
+  if(isC){const go=$('#card .go');if(go){const w=document.createElement('div');w.innerHTML=`<button class="brb" style="margin:10px auto 0;display:block;padding:9px 16px;border-radius:999px;border:1px dashed var(--lamp);background:transparent;color:inherit;font-size:14px">🕯 先喘口氣（三次深呼吸）</button>`;go.before(w);w.querySelector('.brb').onclick=()=>breathe(w)}}
+  resGot();return r}}
+{const _pm=pauseMenu;pauseMenu=function(){_pm();const n=$('#pzN');if(!n)return;
+  const add=(id,t,f)=>{const b=document.createElement('button');b.id=id;b.textContent=t;b.onclick=()=>{closeCard();f(()=>{})};n.after(b)};
+  add('pzR','照顧資源手冊',resBook);add('pzY','這幾年',years)};$('#tPause').onclick=pauseMenu}
+{const _ts=titleScreen;titleScreen=function(){const r=_ts();const t=$('#tbox');if(t&&!t.querySelector('#tRes')){const b=document.createElement('button');b.id='tRes';b.textContent='📖 照顧資源手冊';b.style.cssText='margin-top:12px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:inherit;font-size:14px;opacity:.85';b.onclick=()=>resBook();t.appendChild(b)}return r}}
+if('serviceWorker'in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 
 titleScreen();
 })();
