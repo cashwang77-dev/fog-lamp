@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>霧裡的燈</title>
+<meta name="claude:search" content="霧裡的燈 阿茲海默症 失智症 互動遊戲 照顧者 隔壁的小孩">
 <meta property="og:title" content="霧裡的燈">
 <meta property="og:image" content="https://cashwang77-dev.github.io/fog-lamp/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -43,7 +44,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .ac.stranger img{filter:blur(3px) brightness(.18) contrast(.8)}
 .ac.sad img{filter:saturate(.4) brightness(.85)}
 .ac.hidden{opacity:0}
-.ac.kid{height:36%}
+.ac.kid{height:38%;z-index:3}
 #stage.sepia #bg,#stage.sepia #actors{filter:sepia(.85) contrast(.95) brightness(1.05)}
 #stage.sepia::after{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 52%,rgba(70,45,20,.55));z-index:3}
 .scn.sep{filter:sepia(.85)}
@@ -210,6 +211,19 @@ textarea,.row input{width:100%;font:16px/1.6 "Noto Serif TC",serif;padding:10px 
  #hud .task{font-size:11px}
  #stage{width:min(100%,calc((100vh - 140px)*16/9))}
 }
+/* v8 隔壁的小孩 */
+#stage.low .bub{width:max-content;max-width:64%}
+#stage.low #bg,#stage.low #actors,#stage.low #spots{transform:scale(1.22);transform-origin:var(--px,50%) 100%}
+.scn img.kd{height:52%}.pola .scn img.kd{height:44%}.ac.kid.sit{height:34%}
+.knote{position:absolute;transform:translate(-50%,-50%);color:#ffe2a8;text-shadow:0 1px 6px rgba(0,0,0,.7);pointer-events:none;animation:kn 1.8s ease-out forwards}
+@keyframes kn{0%{opacity:0}20%{opacity:var(--o)}100%{opacity:0;margin-top:-9%}}
+.kbt{display:flex;gap:10px;justify-content:center}.kbt button{min-height:56px;flex:1;max-width:220px;border-radius:16px;border:1px solid var(--line);background:var(--tint);font-size:17px;touch-action:none}
+#kbr{background:linear-gradient(90deg,rgba(255,196,110,.32) var(--a,100%),transparent 0),var(--tint)}#kbr.on{border-color:var(--lamp);transform:scale(.97)}
+.kpap{background:#fbf5e6;border-radius:6px;padding:0;box-shadow:0 10px 30px rgba(0,0,0,.6);width:min(100%,calc(52vh*1.5));margin:0 auto;overflow:hidden}.kpap canvas{display:block;width:100%;touch-action:none;cursor:crosshair}
+.kcry{display:flex;gap:8px;justify-content:center;margin-top:10px;flex-wrap:wrap}.kcry button{width:44px;height:44px;border-radius:12px;border:2px solid transparent;background:var(--tint);padding:0;font-size:16px}.kcry [data-c]{background:var(--c)}.kcry [aria-pressed=true]{border-color:#fff;transform:translateY(-4px)}.kcry+.go{margin-top:10px!important}
+.kimg{display:block;width:min(340px,80%);margin:0 auto 12px;border-radius:4px;box-shadow:0 8px 24px rgba(0,0,0,.55);transform:rotate(-1.2deg)}
+@media (max-height:480px){#kslit{width:auto!important;height:calc(100dvh - 215px);margin:0 auto}.kpap{width:min(100%,calc((100dvh - 232px)*1.5))}.kbt button{min-height:48px}.kcry{margin-top:6px}}
+.kwall{position:absolute;border:2px solid #fffaf0;box-shadow:0 2px 5px rgba(0,0,0,.45);pointer-events:none}
 </style>
 </head>
 <body>
@@ -282,8 +296,8 @@ const ME=()=>({grand:male()?'你的孫子':'你的孫女',spouse:'你的老伴',
 function fixCar(){if(G.rel==='spouse'){G.car=G.pat==='gma'?'gpa':'gma';if(!FN[G.car].includes(G.kn))G.kn=pick(FN[G.car])}else if(!KID[G.car]){G.car='dau';G.kn=pick(KID.dau)}}
 const CJ={office:{n:'上班族',w:'報告',b:'主管',o:'公司'},teach:{n:'老師',w:'考卷',b:'主任',o:'學校'},nurse:{n:'護理師',w:'交班紀錄',b:'護理長',o:'醫院'},eng:{n:'工程師',w:'程式',b:'PM',o:'公司'},shop:{n:'開小店',w:'帳',b:'廠商',o:'店裡'},sales:{n:'業務',w:'報價單',b:'客戶',o:'公司'},deliv:{n:'外送員',w:'訂單',b:'站長',o:'站點'},free:{n:'接案設計',w:'設計稿',b:'客戶',o:'工作室'},study:{n:'學生',w:'作業',b:'教授',o:'學校'},retire:{n:'退休',w:'社區的帳',b:'里長',o:'社區'}};
 const CJI=()=>G.cj==='own'?{n:G.cjob||'工作',w:'工作',b:'主管',o:(G.cjob||'工作')+'的地方'}:CJ[G.cj]||CJ.office;
-const T=s=>s.replace(/\{W\}/g,CJI().w).replace(/\{B\}/g,CJI().b).replace(/\{O\}/g,CJI().o).replace(/\{M\}/g,MA()).replace(/\{K\}/g,G.kn).replace(/\{N\}/g,G.pn).replace(/\{S\}/g,G.sib).replace(/\{A\}/g,G.pat==='gma'?'阿嬤':'阿公');
-function save(){try{localStorage.setItem('fog2',JSON.stringify(G))}catch(e){}}
+const T=s=>s.replace(/\{W\}/g,CJI().w).replace(/\{B\}/g,CJI().b).replace(/\{O\}/g,CJI().o).replace(/\{M\}/g,MA()).replace(/\{K\}/g,G.kn).replace(/\{N\}/g,G.pn).replace(/\{S\}/g,G.sib).replace(/\{A\}/g,G.pat==='gma'?'阿嬤':'阿公').replace(/\{C\}/g,KS()==='kidb'?'小光':'小晴');
+function save(){if(W.solo)return;try{localStorage.setItem('fog2',JSON.stringify(G))}catch(e){}}
 function load(){try{const s=JSON.parse(localStorage.getItem('fog2')||'null');if(s&&s.pn)return s}catch(e){}return null}
 
 /* ================= 房間 ================= */
@@ -383,7 +397,7 @@ function moment(dt){if(W.momA!==W.act){W.momA=W.act;W.mom=25+Math.random()*45}if
   if(W.mode==='car'){const m=W.acts.find(a=>a.id==='m');if(!m||m.room!==W.room){W.mom=6;return}const[l,r]=LUC[i];say(m,l,4200);SFX.soft();later(4.4,()=>thought(r,2800));W.Pt=clamp(W.Pt+8);W.K=clamp(W.K+4);G.f.luc=l}
   else if(W.mode==='pat'){thought(CLR[i],4600);SFX.soft();W.C=clamp(W.C+15)}}
 function step(dt){
-  for(const t of W.tm.slice()){t.t-=dt;if(t.t<=0){W.tm.splice(W.tm.indexOf(t),1);t.f()}}moment(dt);
+  for(const t of W.tm.slice()){t.t-=dt;if(t.t<=0){W.tm.splice(W.tm.indexOf(t),1);t.f()}}moment(dt);W.thinkCd=(W.thinkCd||0)-dt;
   const k=W.keys;let d=(k.r||k.gr?1:0)-(k.l||k.gl?1:0);
   if(P&&!W.busy&&!W.lock){
     if(d)P.tx=null;
@@ -407,7 +421,7 @@ function npcStep(a,dt){a.walk=false;if(a.troom&&a.troom!==a.room){
   if(a.troom===a.room)a.troom=null;
   if(a.tx!=null){const dx=a.tx-a.x;if(Math.abs(dx)<1){a.tx=null;const f=a.arrive;a.arrive=null;f?.()}else{a.walk=true;a.dir=Math.sign(dx);a.x+=a.dir*a.spd*dt}}}
 function sendNpc(a,room,x,cb){a.sit=false;a.troom=room;a.tx=x;a.arrive=cb||null}
-function draw(){
+function draw(){if(W.low&&P)$('#stage').style.setProperty('--px',P.x.toFixed(2)+'%');
   for(const a of W.acts){const el=a.el,show=a.room===W.room&&!a.gone;el.style.display=show?'':'none';if(!show)continue;
     const img=el.firstChild,src=sprSrc(a);if(img.getAttribute('src')!==src)img.setAttribute('src',src);
     el.style.left=a.x+'%';el.className=`ac${a.sit?' sit':''}${a.walk?' walk':''}${a.dir<0?' flip':''} ${a.cls||''}`;el.lastChild.textContent=a.icon||''}
@@ -419,11 +433,11 @@ function draw(){
     const R0=ROOM[W.room],ex=W.act?.exits?.(W.room)||{L:R0?.L,R:R0?.R},hz=W.mode==='pat'&&W.C<35,nm=x=>hz?'……':(ROOM[x]?.n||'外面');
     for(const[id,k,ar]of[['#exL','L','◀ '],['#exR','R','']]){const e=$(id),t=ex[k];e.classList.toggle('on',!!t&&!W.lock&&!!P&&(k==='L'?P.x<14:P.x>86));if(t)e.textContent=k==='L'?ar+nm(t):nm(t)+' ▶'}}
   const f=$('#fog');if(W.fogR!=null&&P){const c=W.fogC||'233,231,239';const fg=`radial-gradient(ellipse ${W.fogR.toFixed(1)}% ${(W.fogR*1.6).toFixed(1)}% at ${P.x.toFixed(1)}% 62%,rgba(${c},0) 0%,rgba(${c},0) 55%,rgba(${c},.94) 100%)`;if(f._g!==fg){f._g=fg;f.style.background=fg}if(f.style.opacity!=='1')f.style.opacity=1}else if(f.style.opacity!=='0')f.style.opacity=0;
-  for(const o of W.bubs||[]){const a=o.a;if(a.room!==W.room){o.b.style.display='none';continue}o.b.style.display='';o.b.style.left=clamp(a.x,14,86)+'%';o.b.style.bottom=(a.cls==='kid'?41:a.sit?58:63)+'%'}
+  for(const o of W.bubs||[]){const a=o.a;if(a.room!==W.room){o.b.style.display='none';continue}o.b.style.display='';o.b.style.left=clamp(SX(a.x),W.low?26:14,W.low?74:86)+'%';o.b.style.bottom=(a.cls==='kid'?43:a.sit?58:63)*(W.low?LOWK:1)+'%'}
   if((hudT+=1)%6===0)hud()}
 const GP={prev:[]};
 function pollPad(){const ps=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];const gp=ps[0];if(!gp)return;
-  const b=i=>!!gp.buttons[i]?.pressed,ax=gp.axes[0]||0,edge=i=>b(i)&&!GP.prev[i];W.keys.gl=ax<-.4||b(14)?1:0;W.keys.gr=ax>.4||b(15)?1:0;
+  const b=i=>!!gp.buttons[i]?.pressed,ax=gp.axes[0]||0,edge=i=>b(i)&&!GP.prev[i];W.keys.gl=ax<-.4||b(14)?1:0;W.keys.gr=ax>.4||b(15)?1:0;W.keys.ge=b(0)?1:0;
   const cardOn=$('#card').classList.contains('on');
   if(W.menuOpen||cardOn){const bs=[...(W.menuOpen?$('#mbox'):$('#cbox')).querySelectorAll('button:not([disabled])')],i=bs.indexOf(document.activeElement);
     if(edge(12)||edge(14))bs[(i-1+bs.length)%bs.length]?.focus();if(edge(13)||edge(15))bs[(i+1)%bs.length]?.focus();if(edge(0))(bs[i]||bs[0])?.click()}
@@ -432,7 +446,7 @@ function pollPad(){const ps=navigator.getGamepads?[...navigator.getGamepads()].f
 function loop(ts){pollPad();const dt=Math.min(.05,(ts-(W.last||ts))/1000);W.last=ts;if(!W.pause&&W.act?.ready&&!W.stopped)step(dt);if(W.act)draw();requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){save();if(AU.bgm&&!AU.bgm.paused){AU.bgm.pause();AU.bgmHid=1}}else if(AU.bgmHid){AU.bgmHid=0;AU.bgm.play().catch(()=>{})}});
-window.FOG={G,W,ACT:()=>ACT,P:()=>P,step:(n=60,dt=.05)=>{for(let i=0;i<n;i++)if(!W.pause&&W.act?.ready&&!W.stopped)step(dt);draw()},pick:pickMenu,go:(c,s)=>{G.ch=c;G.step=s;runStep()},near,interact,card:()=>$('#card .go')?.click(),famChat:(c)=>famChat(c),tipAdd:i=>tipAdd(i),renderTips:()=>renderTips(),ending:()=>ending(),endAct:(a,b)=>endAct(a,b)};
+window.FOG={solo:()=>soloKid(),G,W,ACT:()=>ACT,P:()=>P,step:(n=60,dt=.05)=>{for(let i=0;i<n;i++)if(!W.pause&&W.act?.ready&&!W.stopped)step(dt);draw()},pick:pickMenu,go:(c,s)=>{G.ch=c;G.step=s;runStep()},near,interact,card:()=>$('#card .go')?.click(),famChat:(c)=>famChat(c),tipAdd:i=>tipAdd(i),renderTips:()=>renderTips(),ending:()=>ending(),endAct:(a,b)=>endAct(a,b)};
 
 /* ----- 輸入 ----- */
 const KM={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r'};
@@ -450,7 +464,7 @@ function hold(id,k){const b=$(id);const on=e=>{e.preventDefault();W.keys[k]=1},o
   b.addEventListener('touchstart',e=>{e.preventDefault();W.keys[k]=1},{passive:false});b.addEventListener('touchend',e=>{e.preventDefault();off()},{passive:false});b.addEventListener('touchcancel',off)}
 $('#ctrl').addEventListener('contextmenu',e=>e.preventDefault());$('#ctrl').addEventListener('selectstart',e=>e.preventDefault());$('#stage').addEventListener('contextmenu',e=>e.preventDefault());
 hold('#bL','l');hold('#bR','r');$('#bE').onclick=interact;$('#bT').onclick=()=>think();
-$('#stage').addEventListener('click',e=>{if(W.pause||!P||W.busy||W.lock)return;if(e.target.closest('.sp,#menu,#card'))return;const r=$('#stage').getBoundingClientRect();P.tx=clamp((e.clientX-r.left)/r.width*100,3,97)});
+$('#stage').addEventListener('click',e=>{if(W.pause||!P||W.busy||W.lock)return;if(e.target.closest('.sp,#menu,#card'))return;const r=$('#stage').getBoundingClientRect();const cx=(e.clientX-r.left)/r.width*100;P.tx=clamp(W.low?P.x+(cx-P.x)/LOWK:cx,3,97)});
 
 /* ================= 患者層 ================= */
 function patStart(o){W.mode='pat';W.C=100;W.fogL=o.fog;W.drain=o.drain;W.goal=o.goal;W.inv=new Set();W.blanks=0;W.thinkCd=0;
@@ -458,7 +472,7 @@ function patStart(o){W.mode='pat';W.C=100;W.fogL=o.fog;W.drain=o.drain;W.goal=o.
   if(o.goal)later(1.2,()=>thought(o.goal,4200));
   const pl=G.plan;if(pl&&pl.ch===G.ch-1&&pl.mom){W.drain*=1-.07*pl.mom;later(3.4,()=>thought(pl.mom>=2?'這禮拜，常常有人來陪我吃飯。':'有一天晚上，有人來陪我吃飯。',2800))}}
 function patTick(dt){W.gtT=(W.gtT||0)-dt;if(W.gtT<=0){W.gtT=4;const g=typeof W.goal==='function'?W.goal():W.goal;W.gt=g?scramble(T(g),W.fogL*.08+(100-W.C)/450):'……'}
-  W.C=clamp(W.C-dt*W.drain);W.thinkCd-=dt;W.min+=dt*(W.tscale||.5);
+  W.C=clamp(W.C-dt*W.drain);W.min+=dt*(W.tscale||.5);
   W.fogR=W.fogBase==null?null:W.fogBase*(.55+W.C/220);
   $('#bg').style.filter=W.fogL>=2||W.C<35?`blur(${(3-W.C/35)*.6}px) saturate(${.5+W.C/200})`:'';
   if(W.C<=0&&!W.blanking)blank()}
@@ -552,14 +566,14 @@ function hum(cb){let n=0,b=0,t0=0,hit=1,raf;const NT=[523,587,659,587,523,440];
 /* ================= 章節 ================= */
 const CH=[
  {n:'第一年',t:'一壺茶',img:'kitchen',acts:['m','p1','c1']},
- {n:'第二年',t:'錢包',img:'bedroom',acts:['m','p2','c2']},
- {n:'第三年',t:'回家的路',img:'street',acts:['m','p3','c3']},
- {n:'第四年',t:'你是誰',img:'living',acts:['m','p4','c4']},
+ {n:'第二年',t:'錢包',img:'bedroom',acts:['m','p2','c2','k2']},
+ {n:'第三年',t:'回家的路',img:'street',acts:['m','p3','c3','k3']},
+ {n:'第四年',t:'你是誰',img:'living',acts:['m','p4','c4','k4']},
  {n:'第五年',t:'燈',img:'nursing',acts:['c5','p5']},
  {n:'之後',t:'空房子',img:'living',acts:['e']}];
 const ACT={};
 
-function runStep(){save();W.stopped=false;W.ended=0;W.tm=[];W.inc=[];W.busy=0;W.lock=0;W.anch={};W.working=W.resting=false;W.extraHud=null;W.onE=null;W.noTp=0;W.nbW=W.nbRead=0;W.mis=0;W.bubs=[];W.tasks=null;$('#stage').classList.remove('sepia');$('#bg').style.filter='';$('#bubbles').innerHTML='';$('#thought').classList.remove('on');
+function runStep(){if(W.solo&&G.ch<5&&!/^k/.test(CH[G.ch].acts[G.step]||'')){G.ch++;G.step=3;return G.ch>3?soloEnd():runStep()}save();kidBye();W.keys.e=W.keys.te=0;W.stopped=false;W.ended=0;W.tm=[];W.inc=[];W.busy=0;W.lock=0;W.anch={};W.working=W.resting=false;W.extraHud=null;W.onE=null;W.noTp=0;W.nbW=W.nbRead=0;W.mis=0;W.bubs=[];W.tasks=null;$('#stage').classList.remove('sepia');$('#bg').style.filter='';$('#bubbles').innerHTML='';$('#thought').classList.remove('on');
   W.pause=0;$('#menu').classList.remove('on');$('#card').classList.remove('on');W.menuOpen=null;
   const c=CH[G.ch];if(!c)return ending();const id=c.acts[G.step];if(!id){G.ch++;G.step=0;return runStep()}
   clearActors();{const a=ACT[id];for(const k of Object.keys(a))if(!a._keys.has(k))delete a[k];a.ready=0;}W.act=ACT[id];W.act.speed=W.act.speed||(()=>W.mode==='pat'?[22,20,17,14,9][G.ch]:carSpeed());
@@ -570,7 +584,7 @@ function finishTut(){try{localStorage.setItem('fog_tut','1')}catch(e){}$('#thoug
 function beginAct(id){const a=ACT[id];if(a.start)return a.start();const isP=id[0]==='p';W.mode=isP?'pat':'car';
   const go=()=>card(`${scene(CH[G.ch].img,[isP?G.pat:G.car])}<p class="k">${isP?'霧裡':'燈下'}</p><h2>${isP?T('{N}'):T('{K}')}</h2><p>${esc(T(a.intro))}</p>`,'開始',()=>{a.init();a.ready=1});
   if(!isP&&G.ch<4)return planner(go);go()}
-function scene(bg,who=[],night){const sp=who.map((w,i)=>{const[k,sit]=Array.isArray(w)?w:[w,0];const x=who.length<2?46:30+i*(40/(who.length-1));return `<img class="${sit?'sit':''}" src="img/${k}_${sit?'sit':'st'}.webp" style="left:${x}%;transform:translateX(-50%)${i&&x>50?' scaleX(-1)':''}" alt="">`}).join('');return `<div class="scn${night?' night':''}" style="background-image:url(img/${ROOM[bg]?bg:(bg||'living')}.webp)">${sp}</div>`}
+function scene(bg,who=[],night){const sp=who.map((w,i)=>{const[k,sit]=Array.isArray(w)?w:[w,0];const x=who.length<2?46:30+i*(40/(who.length-1));return `<img class="${sit?'sit':''}${/^kid/.test(k)?' kd':''}" src="img/${k}_${sit?'sit':'st'}.webp" style="left:${x}%;transform:translateX(-50%)${i&&x>50?' scaleX(-1)':''}" alt="">`}).join('');return `<div class="scn${night?' night':''}" style="background-image:url(img/${ROOM[bg]?bg:(bg||'living')}.webp)">${sp}</div>`}
 const isNight=()=>W.min!=null&&(W.min>=1110||W.min<360);
 const CHW=[[ 'p'],['p'],['p'],['p','c'],['p','c'],['c']];
 function chapterCard(c,cb){const ws=(CHW[G.ch]||['p']).map(x=>x==='p'?G.pat:G.car);card(`${scene(c.img,ws,G.ch>=3)}<p class="k">${c.n}</p><h2>${c.t}</h2>`,'翻開',cb)}
@@ -578,8 +592,8 @@ function endAct(summary,extra){W.stopped=true;W.act.done=1;
   G.log.push({ch:G.ch,step:G.step,s:summary});
   const isC=CH[G.ch].acts[G.step][0]==='c';
   if(isC){G.fat=clamp(G.fat+(100-W.E)/5+(100-W.Pt)/8,0,60);G.f['K'+G.ch]=Math.round(W.K);G.ks=Math.round(W.K);G.hp=Math.round(W.Pt);extra=(extra||'')+`<div style="display:flex;gap:18px;justify-content:center;margin-top:14px;opacity:.85">${meter(MA()+'的安心',W.K)}${meter('你的心力',W.Pt)}</div>`}
-  const id0=CH[G.ch].acts[G.step];extra=(extra||'')+tipAdd(id0);const next=()=>{G.step++;G.supNow=null;const go2=()=>{if(isC&&G.ch<3&&G.step>=CH[G.ch].acts.length)supportPick(()=>runStep());else runStep()};if(isC&&G.ch<4&&!G.f['fam'+G.ch])famChat(go2);else go2()};
-  card(`${scene(W.room,isC?[[G.pat,1],G.car]:[G.pat,G.car],isNight())}<p class="k">${hm(W.min)}</p>${summary.map(s=>`<p>${esc(T(s))}</p>`).join('')}${extra||''}`,'繼續',next)}
+  const id0=CH[G.ch].acts[G.step];extra=(extra||'')+tipAdd(id0);const next=()=>{G.step++;if(isC)G.supNow=null;const go2=()=>{if(isC&&G.ch<3)supportPick(()=>runStep());else runStep()};if(isC&&G.ch<4&&!G.f['fam'+G.ch])famChat(go2);else go2()};
+  card(`${scene(W.room,isC?[[G.pat,1],G.car]:CH[G.ch].acts[G.step][0]==='k'?[G.pat,KS()]:[G.pat,G.car],isNight())}<p class="k">${hm(W.min)}</p>${summary.map(s=>`<p>${esc(T(s))}</p>`).join('')}${extra||''}`,'繼續',next)}
 const SUP=[
  {k:'respite',n:'喘息服務',s:'有人來顧幾個小時，你去睡一覺。'},
  {k:'day',n:'日間照顧中心',s:'白天有地方去，有人陪說話。'},
@@ -949,8 +963,9 @@ ACT.p5={get intro(){return G.f.place&&G.f.place!=='care'?'自己的床。旁邊�
  init(){const hm5=G.f.place&&G.f.place!=='care';setRoom(hm5?'bedroom':'nursing');P=actor('p',G.pat,{x:30});W.min=1140;W.tscale=.3;
   patStart({fog:3,drain:.25,fogR:40,goal:null});this.mem=0;
   this.c=actor('c',G.car,{room:W.room,x:62,sit:false,talk:'那個人',cls:'stranger',spd:4})},
- spots(r,o){delete o.wheel;delete o.books;return o},
+ spots(r,o){delete o.wheel;delete o.books;if(G.f.draw&&DRAW()&&DRP[r])o.draw={id:'draw',x:DRP[r][0],y:DRP[r][1]+14,n:'圖畫',v:'牆上的紙'};return o},
  use(id){const A={win:['hometown','大榕樹。媽媽在門口喊吃飯。'],radio:['m_train','火車開了。有人一直揮手。'],flower:['m_baby','好小的手，握著我的手指。'],puzzle:['m_bike','後面有人在推。不要放手喔。']};
+  if(id==='draw'){W.anch=W.anch||{};const t=K4L[G.f.k4]||K4L.l;if(W.anch.draw)return thought(t,1800);W.anch.draw=1;this.mem++;SFX.soft();return card(`<img class="kimg" src="${DRAW()}" alt=""><p>${esc(T(t))}</p>`,'……',()=>{W.C=clamp(W.C+25);if(this.mem>=2){this.c.cls='';thought('那個人……',2000)}})}
   const M=(W.room==='bedroom'?{stand:A.win,chest:A.radio,dresser:A.flower,photo:A.puzzle}:A)[id];
   if(!M)return;W.anch=W.anch||{};if(W.anch[id])return thought(M[1],1800);W.anch[id]=1;this.mem++;SFX.soft();
   const song=M===A.radio&&G.f.hum;if(song){this.mem++;[523,587,659,587,523].forEach((f,i)=>setTimeout(()=>tone(f,.5,.05),i*420))}
@@ -984,7 +999,7 @@ const sep=h=>h.replace('class="scn','class="scn sep');
 ACT.m={speed:()=>20,
  start(){const y=YR[G.ch];card(`${sep(scene(y.bg,[YG()]))}<p class="k">那一年</p><h2>${esc(T(V(y.t)))}</h2><p>${esc(T('年輕的{N}。'))}</p>`,'走進去',()=>{this.init();this.ready=1})},
  init(){this.y=YR[G.ch];this.got=new Set();W.mode='mem';W.fogR=null;W.min=600;$('#stage').classList.add('sepia');$('#bT').hidden=false;
-  setRoom(this.y.bg,8);P=actor('p',YG(),{x:8});if(G.ch===3)this.kid=actor('k',G.car,{x:3,cls:'kid',spd:15});W.tasks=[{n:'把那一年找回來'}];later(1.2,()=>thought('……好亮。',2000))},
+  setRoom(this.y.bg,8);P=actor('p',YG(),{x:8});if(G.ch===3)this.kid=actor('k',/son|gma/.test(G.car)?'kidb':'kidg',{x:3,cls:'kid',spd:15});W.tasks=[{n:'把那一年找回來'}];later(1.2,()=>thought('……好亮。',2000))},
  exits(){return{L:null,R:null}},
  spots(){const o={};if(!this.y)return o;for(const k in this.y.sp){const v=this.y.sp[k];o[k]={id:k,x:v[0],y:v[1],n:V(v[2]),v:V(v[2]),ic:this.got.has(k)?'':'✦'}}return o},
  use(id){const v=this.y.sp[id];if(!v)return;const first=!this.got.has(id);this.got.add(id);const t=T(V(v[4]));
@@ -999,7 +1014,7 @@ ACT.e={speed:()=>17,
  items(){const F=G.f;return{
   entrance:{door:[15,55,'大門',F.c3==='hug'?'那一晚，你在巷口抱住{M}。{M}的手好冰。':F.c3==='police'?'那一晚，派出所打來。你跑了三條街。':'那一晚，你在路上找到{M}。','street']},
   living:{photo:[36,35,'全家福',F.rec?'有一次，{M}認出你了。只有一下下。':'照片裡，大家都在笑。',0],sofa:[28,68,'沙發',F.luc?`{M}說過：「${F.luc}」`:'{M}最愛坐的位置。還有一個凹痕。',0]},
-  kitchen:{kettle:[15,46,'水壺',F.burnt?'燒黑的水壺。一直沒丟。':'{M}泡茶的水壺。茶葉還在櫥櫃。','kitchen']},
+  kitchen:{kettle:[15,46,'水壺',F.burnt?'燒黑的水壺。一直沒丟。':'{M}泡茶的水壺。茶葉還在櫥櫃。','kitchen'],...(F.draw&&DRAW()?{draw:[88,64,'冰箱上的畫',T('{C}畫的。紙邊都捲起來了。{M}一直沒有拿下來。'),DRAW()]}:{})},
   bedroom:{bed:[45,63,'床',F.hum?'你哼起那首歌。這次，換你一個人唱完。':'床單，還是{M}喜歡的那條。',0],book:[58,66,'本子',(G.notes||[]).length?'最後一頁，寫著你的名字。':'抽屜裡，有一本沒寫過的本子。',0],dresser:[82,64,'五斗櫃',F.hide?`錢包還在${F.hide.n}裡。夾著一張你小時候的照片。`:'{M}的錢包。夾著一張你小時候的照片。','m_baby']},
   study:{shelf:[8,68,'書櫃',BI().study,0]}}},
  init(){W.mode='after';W.fogR=null;W.min=1080;this.got=new Set();setRoom('entrance',20);P=actor('p',G.car,{x:20});W.tasks=[{n:'整理{M}的東西'}];this.dim();$('#bT').hidden=false;
@@ -1008,24 +1023,161 @@ ACT.e={speed:()=>17,
   if(r==='living'&&this.got.size>=4)o.lamp={id:'lamp',x:50,y:50,n:'客廳的燈',v:'客廳的燈',ic:'💡'};return o},
  use(id,r){if(id==='lamp')return this.light();const v=(this.items()[r]||{})[id];if(!v)return;const first=!this.got.has(id);this.got.add(id);const t=T(v[3]),done=()=>this.after(first,id,v[2],t);
   if(id==='book'&&(G.notes||[]).length)return card(`<p class="k">${esc(T('{M}'))}的本子</p><div class="nb">${pages(G.notes)}</div><p>${esc(t)}</p>`,'收好',done);
-  card(`${v[4]?`<img class="mem" src="img/${v[4]}.webp" alt="">`:scene(r,[])}<p>${esc(t)}</p>`,'收好',done)},
+  card(`${id==='draw'?`<img class="kimg" src="${v[4]}" alt="">`:v[4]?`<img class="mem" src="img/${v[4]}.webp" alt="">`:scene(r,[])}<p>${esc(t)}</p>`,'收好',done)},
  after(first,id,n,t){if(!first)return;SFX.soft();albAdd('a',id,t);this.dim();refreshSpots();if(this.got.size===4){W.tasks=[{n:'打開客廳的燈'}];later(1,()=>thought('客廳的燈，還沒開。',2600))}},
  dim(){const n=this.got?.size||0;$('#bg').style.filter=`brightness(${Math.min(1,.5+n*.07)}) saturate(${Math.min(1,.45+n*.08)})`},
  tick(dt){W.min+=dt*.4},
  light(){W.lock=1;G.f.after=this.got.size;save();$('#bg').style.filter='';flash('#fff3d6',2600,.95);[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.9,.05),i*260));
   later(2.8,()=>{W.stopped=true;card(`${scene('living',[[G.car,1]])}<p class="k">之後</p><p>${esc(T(this.got.size>=7?'每一樣，你都收好了。':'有些東西，留著下次再來整理。'))}</p><p>${esc(T('燈亮著。像{M}還在等你回家吃飯。'))}</p>`,'繼續',()=>{G.step++;runStep()})})}};
 
+/* ---------- v8 隔壁的小孩：第三個視角 ---------- */
+const KS=()=>/dau|gma/.test(G.car)?'kidb':'kidg';
+const DRAW=()=>{try{return localStorage.getItem('fog-draw')||''}catch(e){return ''}};
+const LOWK=1.22,SX=x=>W.low&&P?P.x+(x-P.x)*LOWK:x;
+const kHold=()=>!!(W.keys.e||W.keys.ge||W.keys.te);
+addEventListener('keydown',e=>{if(/^(KeyE|Space|Enter)$/.test(e.code)&&!e.target.matches?.('input,textarea'))W.keys.e=1});
+addEventListener('keyup',e=>{if(/^(KeyE|Space|Enter)$/.test(e.code))W.keys.e=0});addEventListener('blur',()=>{W.keys.e=W.keys.te=0});
+{const b=$('#bE');b.addEventListener('pointerdown',()=>{W.keys.te=1});for(const v of['pointerup','pointercancel','pointerleave'])b.addEventListener(v,()=>{W.keys.te=0})}
+function gust(d=2.6,v=.11){if(!AU.on||!ac())return;const c=AU.ctx,t=c.currentTime,n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),bf=c.createBuffer(1,c.sampleRate*d,c.sampleRate),a=bf.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;
+  n.buffer=bf;f.type='bandpass';f.Q.value=1.4;f.frequency.setValueAtTime(240,t);f.frequency.linearRampToValueAtTime(720,t+d*.45);f.frequency.linearRampToValueAtTime(260,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+d*.4);g.gain.linearRampToValueAtTime(0,t+d);n.connect(f).connect(g).connect(AU.g);n.start(t)}
+const HUMN=[523,587,659,587,523,440,392,440];
+function kidStart(a,bg,k,t,night){card(`${scene(bg,[KS()],night)}<p class="k">${k}</p><h2>${esc(T('{C}'))}</h2><p>${esc(T(t))}</p>`,'牽起手',()=>{W.mode='kid';W.fogR=null;W.low=1;$('#stage').classList.add('low');$('#bg').style.filter='';$('#bT').hidden=false;a.init();a.ready=1});const g=$('#card .go');if(g)g.textContent='走進去'}
+function kidBye(){$('#stage').classList.remove('low','fade');W.low=0;W.lamp=null}
+function floatNote(x,y,v){const e=document.createElement('div');e.className='knote';e.textContent=pick(['♪','♫']);e.style.cssText=`left:${x}%;top:${y}%;font-size:${14+v*22}px;--o:${.25+v*.75}`;$('#bubbles').appendChild(e);setTimeout(()=>e.remove(),1900)}
+
+/* 第二年：躲貓貓 */
+const KHID={entrance:['shoes','umb'],living:['sofa','cab'],kitchen:['table','fridge'],bedroom:['ward','bed']};
+ACT.k2={speed:()=>19,
+ start(){kidStart(this,'living','隔壁的小孩','放學以後。{A}家的門，都沒有鎖。')},
+ init(){setRoom('entrance',20);P=actor('p',KS(),{x:20,cls:'kid'});W.min=985;this.st='hello';this.ht=0;this.hi=0;W.tasks=[{n:'找{A}玩'}];
+  this.a=actor('a',G.pat,{room:'living',x:55,talk:'{A}',spd:11})},
+ exits(r){return{L:ROOM[r].L,R:r==='bedroom'?null:ROOM[r].R}},
+ spots(r,b){const o={};if(this.st==='seek'||this.st==='hide')for(const k of KHID[r]||[])o[k]=b[k];return o},
+ tick(dt){W.min+=dt*.15;const a=this.a;
+  if(this.st==='seek'){this.ht-=dt;if(this.ht<=0){this.ht=.62;const n=HUMN[this.hi++%8],d=HOUSE.indexOf(this.at[0])-HOUSE.indexOf(W.room),sx=W.sp[this.at[1]]?.x;
+    const far=d?Math.abs(d):Math.abs(sx-P.x)/60,v=d?Math.max(.08,.42-far*.14):1-far*.45;if(this.hi%8<6){tone(n,.5,.018+.05*v,'triangle');floatNote(d?(d<0?5:93):clamp(SX(sx),5,94),d?50:52,v)}}}
+  if(this.st==='hide'&&this.cnt){this.ht-=dt;if(this.ht<=0){this.ht=1.25;this.n++;const C='一二三四五六七八九十',s=this.n<=10?C[this.n-1]:this.n<20?'十'+C[this.n-11]:'……';tone(330,.12,.03);if(this.n>19)this.n=10;if(W.room==='entrance')say(a,s,900);else thought(s,900)}}},
+ talk(a){if(this.st==='hello'){this.st='x';say(a,'我們來玩躲貓貓，好不好？',3200);later(3.4,()=>menu('',[{t:'「好！」',f:()=>this.count()},{t:'「{A}先躲。」',f:()=>this.count()}]))}
+  else if(this.st==='again')this.again(a)},
+ count(){W.lock=1;const f=$('#fx');f.style.transition='opacity .6s';f.style.background='#0b0a10';f.style.opacity=1;this.st='count';
+  ['一','二','三','四','……十！'].forEach((t,i)=>later(.8+i*.9,()=>{thought(t,850);tone(392+i*30,.2,.05)}));
+  const rm=pick(['kitchen','bedroom','entrance']);this.at=[rm,pick(KHID[rm])];
+  later(5.4,()=>{this.a.gone=1;this.a.talk=null;f.style.opacity=0;W.lock=0;this.st='seek';W.tasks=[{n:'找到{A}。聽，{A}在哼歌'}];refreshSpots()})},
+ use(id,r){const s=W.sp[id];
+  if(this.st==='seek'){if(r===this.at[0]&&id===this.at[1]){this.st='x';const a=this.a;a.gone=0;a.room=r;a.x=clamp(s.x+(s.x>50?-9:9),6,94);a.dir=P.x<a.x?-1:1;tone(784,.3,.06);tone(988,.5,.05);say(a,'哎呀，被你找到了！',2400);
+     later(2.7,()=>{say(a,'換你躲。我數到十。',2400);this.st='hide';this.cnt=0;this.n=0;W.tasks=[{n:'找個地方躲起來'}];refreshSpots();sendNpc(a,'entrance',84,()=>{a.dir=1;this.cnt=1;this.ht=1})})}
+   else{thought('沒有。',1200);tone(260,.2,.03)}}
+  else if(this.st==='hide'){if(r==='entrance')return thought('太近了。會被看到。',1800);this.st='in';W.lock=1;this.hideIn(r,id)}},
+ hideIn(r,id){const me=this,wd=ROOM[r].sp[id][2],bg=new Image(),sp=[0,1,2,3,4,5,6,7].map(i=>{const m=new Image();m.src=`img/${G.pat}_w${i}.webp`;return m});bg.src=`img/${r}.webp`;
+  card(`<canvas id="kslit" width="640" height="300" style="width:100%;border-radius:12px;display:block;background:#07060a"></canvas><p id="kst" style="min-height:1.9em">躲好了。按住，不要笑出來。</p><div class="kbt"><button id="kbr">🤫 憋住</button><button id="kkn">咚咚</button></div>`,'');
+  const c=$('#kslit'),g=c.getContext('2d'),tx=$('#kst'),bb=$('#kbr');let t=0,l=performance.now(),br=0,air=1,loose=0,bt=0,ck=0,said=0,done=0;
+  bb.onpointerdown=e=>{e.preventDefault();br=1};const up=()=>br=0;addEventListener('pointerup',up);bb.oncontextmenu=e=>e.preventDefault();
+  const kd=e=>{if((e.code==='Space'||e.code==='KeyE')&&document.activeElement?.id!=='kkn'){e.preventDefault();br=1}},ku=e=>{if(e.code==='Space'||e.code==='KeyE')br=0};addEventListener('keydown',kd);addEventListener('keyup',ku);
+  const clean=()=>{clearInterval(tm);removeEventListener('pointerup',up);removeEventListener('keydown',kd);removeEventListener('keyup',ku)};
+  const fin=(p,s)=>{if(done)return;done=1;tx.textContent=T(s);clean();setTimeout(()=>{if(!c.isConnected||W.act!==me)return;closeCard();me.out(p,r,id)},1700)};
+  $('#kkn').onclick=()=>{tone(150,.1,.16,'square');setTimeout(()=>tone(150,.1,.16,'square'),190);fin(t<8?'found':'knock',t<8?'「嗯？有聲音喔。」':'……腳步聲。回來了。')};
+  const tm=setInterval(()=>{if(!c.isConnected||W.act!==me)return clean();const n=performance.now(),dt=Math.min(.1,(n-l)/1000);l=n;t+=dt;const h=br||W.keys.ge;
+   const ax=(t-2.6)/5.6,near=ax>.2&&ax<.8;air=clamp(air+(h?-dt*.2:dt*.5),0,1);bb.style.setProperty('--a',air*100+'%');bb.classList.toggle('on',!!h);
+   bt-=dt;if(near&&bt<=0){bt=.8;SFX.beat()}if(t<8.6&&!near&&bt<=0){bt=.7;tone(90,.08,.05+.05*clamp(1-Math.abs(ax-.5),0,1))}
+   ck-=dt;if(t>9&&ck<=0){ck=1;tone(1100,.03,.02,'square')}
+   if(near&&(!h||air<=0)){loose+=dt;if(loose>.65)return fin('found',air<=0?'……噗。':'……嘻。')}
+   const S=[[2,'「躲好了沒？」'],[9,'走過去了。'],[13,'……好安靜。'],[18,'光，變成橘色的。'],[23,'{A}，是不是忘記了？']];if(S[said]&&t>S[said][0]){tx.textContent=T(S[said][1]);said++}
+   if(t>30)fin('wait','不會有人來找了。');
+   /* 門縫 */const w=640,H=300,q=clamp((t-9)/18,0,1),x0=220+Math.sin(t*1.1)*(h?1:4),ww=200;g.fillStyle='#07060a';g.fillRect(0,0,w,H);g.save();g.beginPath();g.moveTo(x0,0);g.lineTo(x0+ww,0);g.lineTo(x0+ww-14,H);g.lineTo(x0+14,H);g.clip();
+   if(bg.complete&&bg.naturalWidth){const k=Math.max(w/bg.naturalWidth,H/bg.naturalHeight)*1.25,bw=bg.naturalWidth*k,bh=bg.naturalHeight*k;g.drawImage(bg,(w-bw)/2,(H-bh)*.7,bw,bh)}
+   if(ax>-.1&&ax<1.1){const m=sp[Math.floor(t*7)%8];if(m.complete&&m.naturalWidth){const mh=H*1.15,mw=mh*m.naturalWidth/m.naturalHeight;g.drawImage(m,x0-mw+(ww+mw*1.3)*ax,H*.05,mw,mh)}}
+   g.globalCompositeOperation='multiply';g.fillStyle=`rgb(${255-q*70|0},${236-q*120|0},${205-q*95|0})`;g.fillRect(0,0,w,H);g.globalCompositeOperation='source-over';
+   const s=g.createLinearGradient(x0,0,x0+ww,0);s.addColorStop(0,'rgba(7,6,10,1)');s.addColorStop(.18,'rgba(7,6,10,0)');s.addColorStop(.82,'rgba(7,6,10,0)');s.addColorStop(1,'rgba(7,6,10,1)');g.fillStyle=s;g.fillRect(x0,0,ww,H);g.restore();
+   g.fillStyle=`rgba(255,${200-q*60|0},${130-q*60|0},.07)`;g.beginPath();g.moveTo(x0,0);g.lineTo(x0+ww,0);g.lineTo(x0+ww+120,H);g.lineTo(x0-120,H);g.fill()},40)},
+ out(p,r,id){const a=this.a,x=ROOM[r].sp[id][0];G.f.k2=p;W.lock=0;this.st='x';P.x=x;a.talk='{A}';a.tx=a.troom=null;a.arrive=null;a.room=r;a.sit=false;refreshSpots();
+  if(p==='found'){W.min=1010;a.x=clamp(x+(x>50?-12:12),6,94);a.dir=a.x>x?-1:1;say(a,'找到了！',2400);tone(784,.3,.06);tone(988,.6,.05);later(2.8,()=>this.again(a))}
+  else if(p==='knock'){W.min=1080;a.x=clamp(x+(x>50?-13:13),6,94);a.dir=a.x>x?-1:1;say(a,'咦？你怎麼在這裡？',2800);later(3.2,()=>menu('',[{t:'「我在躲貓貓。」',f:()=>{say(a,'躲貓貓啊。我小時候，也很會躲。',3200);later(3.5,()=>this.again(a))}},{t:'「你找到我了。」',f:()=>{say(a,'找到了，找到了。我好厲害。',3000);later(3.3,()=>this.again(a))}}]))}
+  else{W.min=1104;a.room='living';a.x=55;a.sit=true;a.dir=-1;this.st='again';W.tasks=[{n:'去找{A}'}];thought('自己出來了。',2200)}},
+ again(a){this.st='x';a.sit=false;say(a,'我們來玩躲貓貓，好不好？',3400);later(3.8,()=>menu('跟剛才，一模一樣的話。',[{t:'「好！」',s:'再玩一次。',f:()=>this.end(a,'again')},{t:'「剛剛玩過了。」',f:()=>{say(a,'有嗎？……那，再玩一次？',2800);later(3,()=>this.end(a,'again'))}},{t:'「明天再玩。」',f:()=>this.end(a,'tmr')}]))},
+ end(a,w){W.lock=1;flash('#ffe6b0',1800,.85);SFX.soft();later(1.4,()=>{kidBye();const p=G.f.k2,s=[{found:'一下子就被找到了。',knock:'敲了兩下，{A}就來了。',wait:'躲了好久。自己走出來。'}[p],w==='again'?'又玩了一次。{A}又說：換你躲。':'「明天見。」{A}揮手，揮了很久。'];albAdd('k','k2'+p,T(s[0]));endAct(s)})}};
+
+/* 第三年：小燈籠 */
+ACT.k3={speed(){return this.esc&&(kHold()||this.star>0||W.lamp<=0)?0:14},
+ start(){kidStart(this,'street','隔壁的小孩','隔幾天的晚上。從窗戶看下去，{A}一個人在走。',1)},
+ init(){setRoom('street',84);P=actor('p',KS(),{x:84,dir:1,cls:'kid'});W.min=1225;W.lamp=1;this.w='calm';this.wt=7;this.seen=0;this.rl=0;this.dk=0;this.star=0;this.sd=0;this.leaf=Array.from({length:26},()=>({x:Math.random(),y:Math.random(),p:Math.random()*6,s:.6+Math.random()}));W.tasks=[{n:'找到{A}'}];
+  this.a=actor('a',G.pat,{room:'market',x:72,sit:true,dir:-1,talk:'{A}',spd:12});later(1,()=>thought('{A}往市場那邊去了。',2600))},
+ exits(r){if(this.hm)return{};const ok=this.a?.room===r&&Math.abs(this.a.x-P.x)<19;if(r==='market')return{L:!this.esc||ok?'street':null};if(r==='street')return{L:this.esc&&ok?'entrance':null,R:'market'};return{}},
+ spots(){return{}},
+ enter(r){if(!this.esc||!this.a)return;this.a.room=r;this.a.x=clamp(P.x+6,4,97);this.a.tx=null;if(r==='entrance')this.home()},
+ talk(a){if(this.esc||this.tk)return;this.tk=1;a.dir=P.x<a.x?-1:1;menu('「{A}，你要去哪裡？」',[{t:'（坐下來，等{A}說）',f:()=>go()},{t:'「天黑了耶。」',f:()=>go()}]);
+  const go=()=>{say(a,'{S}？……我找不到路。',3000);later(3.3,()=>menu('',[{t:'「我有燈。」',s:'牽起{A}的手。',f:()=>{a.sit=false;a.talk=null;this.esc=1;this.wt=3.5;W.tasks=[{n:'帶{A}回家。燈不要熄掉'}];say(a,'好亮。',2000);SFX.soft();later(2.2,()=>thought('往左走。走太快，{A}會看不到光。',3200))}}]))}},
+ onE(){return !!this.esc},onThink(){},
+ tick(dt){W.min+=dt*.2;const a=this.a;if(this.hm)return;if(!this.esc)return;
+  const h=kHold();this.wt-=dt;
+  if(this.wt<=0){if(this.w==='calm'){this.w='warn';this.wt=1.2;gust(3.8);if(this.seen<2){this.seen++;thought('風來了。按住 ✋，護住燈。',2600)}}else if(this.w==='warn'){this.w='blow';this.wt=2.3}else{this.w='calm';this.wt=rnd(45,80)/10}}
+  if(W.lamp<=0){if(!this.out){this.out=1;this.rl=0;tone(180,.6,.06);thought('燈熄了。按住 ✋，再點亮。',3000)}
+    if(h){this.rl+=dt;if(this.rl>1.3){W.lamp=.7;this.out=0;tone(660,.3,.05);tone(880,.6,.04);say(a,'啊，亮了。',1800)}}else this.rl=0}
+  else if(this.w==='blow'&&!h)W.lamp=Math.max(0,W.lamp-dt*.52);else if(this.w!=='blow')W.lamp=Math.min(1,W.lamp+dt*.22);
+  if(a.room!==W.room)return;const dx=a.x-P.x,dist=Math.abs(dx),lit=W.lamp>.18&&dist<24;this.sd-=dt;
+  if(W.room==='street'&&!this.st0&&a.x<60){this.st0=1;this.star=5;$('#thought').classList.remove('on');a.tx=null;P.tx=null;say(a,'{S}，你看。星星。',3400);[784,988,1175].forEach((f,i)=>setTimeout(()=>tone(f,1.1,.03),i*300));later(3.6,()=>thought('……好多。',1600))}
+  if(this.star>0){this.star-=dt;return}
+  if(lit){if(dist>7.5)a.tx=P.x+6;else a.tx=null}else{a.tx=null;if(this.sd<=0){this.sd=5;say(a,pick(['好暗。','{S}？你在哪裡？','……']),2200)}}},
+ home(){this.hm=1;$('#thought').classList.remove('on');W.lock=1;this.w='calm';const a=this.a;a.tx=34;W.tasks=null;P.tx=null;P.x=90;a.x=95;a.tx=80;
+  const k=this.k=actor('c',G.car,{room:'living',x:6,spd:18});k.room='entrance';k.x=4;k.tx=58;later(.8,()=>say(k,'{M}！',2200));
+  later(3.4,()=>{W.lamp=1;say(a,'{S}帶我回來的。',3000)});
+  later(6.8,()=>menu('',[{t:'「我是{C}。」',f:()=>{G.f.k3='me';say(a,'{C}。手好小，好暖。',2800);this.bye()}},{t:'「嗯。」',f:()=>{G.f.k3='sib';say(a,'小時候，都是我牽你。',2800);this.bye()}}]))},
+ bye(){later(3.2,()=>{flash('#fff0c8',2000,.9);SFX.soft();later(1.6,()=>{kidBye();const s=['你提著燈，走在前面。',G.f.k3==='me'?'隔天，{A}又叫你{S}。':'那天晚上，你是{S}。'];albAdd('k','k3',T(s[0]));endAct(s)})})},
+ paint(g,w,h,ts){const t=ts/1000,wd=this.w==='blow'?1:this.w==='warn'?.45:.06;this.wv=(this.wv||0)+(wd-(this.wv||0))*.05;
+  if(W.room==='street'){const al=this.star>0?1:.35;for(let i=0;i<34;i++){const x=(.36+((i*.6180339)%1)*.27),y=((i*.7548)%1)*.24,X=SX(x*100)/100*w,Y=h-(1-y)*h*LOWK;if(Y<0)continue;g.fillStyle=`rgba(255,250,225,${al*(.35+.65*Math.abs(Math.sin(t*1.3+i*2)))})`;g.beginPath();g.arc(X,Y,(i%5?1:1.9)*w/900,0,7);g.fill()}}
+  if(W.room!=='entrance'&&this.wv>.12){for(const o of this.leaf){o.x-=.004*o.s*this.wv*3;o.y+=.0009*o.s;if(o.x<-.05){o.x=1.05;o.y=Math.random()}if(o.y>1)o.y=0;const X=o.x*w,Y=(o.y+Math.sin(t*3+o.p)*.02)*h;g.save();g.translate(X,Y);g.rotate(t*4+o.p);g.fillStyle=`rgba(196,150,86,${.75*Math.min(1,this.wv)})`;g.beginPath();g.ellipse(0,0,w*.0055*o.s,w*.0024*o.s,0,0,7);g.fill();g.restore()}
+   g.strokeStyle=`rgba(200,215,240,${.16*this.wv})`;g.lineWidth=w/900*1.3;for(let i=0;i<7;i++){const y=(.15+i*.11)*h,x=((1-(t*.9+i*.37)%1)*1.4-.2)*w;g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x+w*.07,y-h*.02,x+w*.16,y);g.stroke()}}
+  /* 燈籠 */const L=W.lamp??1,H=kHold()&&this.esc,sw=Math.sin(t*2.2)*.08+this.wv*(H?.12:.6)*Math.sin(t*9),x=(P.x+P.dir*(H?1.6:3.4))/100*w,y=h*(1-.265),r=w*.0165;g.save();g.translate(x,y);g.rotate(sw);
+  g.strokeStyle='#4a2f1c';g.lineWidth=w/500;g.beginPath();g.moveTo(0,-r*1.5);g.lineTo(0,0);g.stroke();g.translate(0,r*1.1);
+  if(L>0){g.globalCompositeOperation='lighter';const q=g.createRadialGradient(0,0,0,0,0,r*10);q.addColorStop(0,`rgba(255,180,90,${.5*L})`);q.addColorStop(1,'rgba(255,150,60,0)');g.fillStyle=q;g.beginPath();g.arc(0,0,r*10,0,7);g.fill();g.globalCompositeOperation='source-over'}
+  g.fillStyle=L>0?`rgb(${170+80*L|0},${60+60*L|0},${40+18*L|0})`:'#4b2a28';g.beginPath();g.ellipse(0,0,r,r*1.15,0,0,7);g.fill();g.strokeStyle='rgba(80,20,15,.45)';g.lineWidth=w/1100;for(const k of[.35,.72]){g.beginPath();g.ellipse(0,0,r*k,r*1.15,0,0,7);g.stroke()}
+  g.fillStyle='#4a2f1c';g.fillRect(-r*.45,-r*1.3,r*.9,r*.25);g.fillRect(-r*.45,r*1.05,r*.9,r*.25);g.restore();
+  if(this.out&&this.rl>0){g.strokeStyle='#ffcf87';g.lineWidth=w/260;g.beginPath();g.arc(x,y+r,r*2,-1.57,-1.57+this.rl/1.3*6.28);g.stroke()}}};
+
+/* 第四年：蠟筆 */
+const CRY={fridge:['kitchen','#d8433a','紅色','冰箱裡。好冰。'],rice:['kitchen','#f2b21b','黃色','電鍋裡？'],shoes:['entrance','#3d78c4','藍色','跟拖鞋排在一起。'],ward:['bedroom','#4f9a4a','綠色','在毛衣口袋裡。'],sofa:['living','#8a5bb0','紫色','坐墊下面。']};
+ACT.k4={speed:()=>19,
+ start(){kidStart(this,'living','隔壁的小孩','{A}，比以前小聲。')},
+ init(){setRoom('entrance',20);P=actor('p',KS(),{x:20,cls:'kid'});W.min=930;this.got=['#3a332e'];this.fd=new Set();W.tasks=[{n:'去找{A}'}];this.a=actor('a',G.pat,{room:'living',x:57,sit:true,dir:-1,talk:'{A}'})},
+ exits(r){return{L:ROOM[r].L,R:r==='bedroom'?null:ROOM[r].R}},
+ spots(r,b){const o={};if(this.met)for(const k in CRY)if(CRY[k][0]===r)o[k]=Object.assign(b[k],{ic:this.fd.has(k)?'':'✦'});return o},
+ tick(dt){W.min+=dt*.2},
+ use(id){if(this.fd.has(id))return thought('沒有了。',1000);const c=CRY[id];this.fd.add(id);this.got.push(c[1]);tone(523+this.fd.size*90,.4,.05);say(P,c[2]+'！',1500);later(1.2,()=>thought(c[3],1900));refreshSpots();W.tasks=[{n:this.fd.size>=5?'蠟筆都找到了。去找{A}':'找蠟筆，或去找{A}畫畫'}]},
+ talk(a){if(this.bz)return;if(!this.met){this.bz=1;say(a,'你是……誰家的小孩？',2800);return later(3,()=>menu('',[{t:'「我是{C}，住隔壁。」',f:()=>g('{C}啊。好乖。')},{t:'「我們是好朋友。」',f:()=>g('這樣啊。難怪，看到你就高興。')}]))}
+  const g0=this.fd.size;menu(g0>=5?'六種顏色。':`現在有 ${this.got.length} 種顏色。`,[{t:'一起畫畫',f:()=>this.paper()},...(g0<5?[{t:'再找找蠟筆',f:()=>{}}]:[])]);
+  function g(s){const m=ACT.k4;say(a,s,2800);later(3,()=>{m.met=1;m.bz=0;thought('蠟筆呢？上次是{A}收的。',2800);W.tasks=[{n:'找蠟筆，或去找{A}畫畫'}];refreshSpots()})}},
+ paper(){const me=this;let col=this.got[this.got.length>1?1:0],sz=9,on=0,last=null,un=[],dirty=0;
+  card(`<div class="kpap"><canvas id="kcv" width="720" height="480" aria-label="圖畫紙"></canvas></div><div class="kcry">${this.got.map(c=>`<button data-c="${c}" aria-label="蠟筆" aria-pressed="${c===col}" style="--c:${c}"></button>`).join('')}<button data-z aria-label="粗細">●</button><button data-u aria-label="退一步">↶</button></div>`,'畫好了');
+  const cv=$('#kcv'),g=cv.getContext('2d'),go=$('#card .go');go.disabled=true;g.fillStyle='#fbf5e6';g.fillRect(0,0,720,480);
+  const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*720,(e.clientY-r.top)/r.height*480]};
+  const ln=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/(sz*.35)));g.fillStyle=col;for(let i=0;i<=n;i++){const x=a[0]+(b[0]-a[0])*i/n,y=a[1]+(b[1]-a[1])*i/n;for(let j=0;j<5;j++){g.globalAlpha=.3+Math.random()*.4;const q=Math.random()*6.28,r=Math.sqrt(Math.random())*sz*.62;g.beginPath();g.arc(x+Math.cos(q)*r,y+Math.sin(q)*r,sz*.24,0,7);g.fill()}}g.globalAlpha=1};
+  cv.onpointerdown=e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}un.push(g.getImageData(0,0,720,480));if(un.length>12)un.shift();on=1;last=at(e);ln(last,last);dirty=1;go.disabled=false;tone(700+Math.random()*80,.05,.012,'triangle')};
+  cv.onpointermove=e=>{if(!on)return;const p=at(e);ln(last,p);last=p};cv.onpointerup=cv.onpointercancel=()=>{on=0};
+  $('#cbox').querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{col=b.dataset.c;$('#cbox').querySelectorAll('[data-c]').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+  $('#cbox [data-z]').onclick=e=>{sz=sz===9?20:sz===20?5:9;e.currentTarget.style.fontSize=sz===9?'16px':sz===20?'26px':'9px'};$('#cbox [data-u]').onclick=()=>{const d=un.pop();if(d)g.putImageData(d,0,0);go.disabled=!un.length};
+  go.onclick=()=>{if(!dirty)return;try{localStorage.setItem('fog-draw',cv.toDataURL('image/jpeg',.82))}catch(e){}G.f.draw=1;closeCard();me.give()}},
+ give(){const a=this.a;W.lock=1;this.bz=1;P.x=clamp(a.x-11,4,94);P.dir=1;say(a,'好漂亮。這是……？',2800);
+  later(3,()=>menu('',[{t:'「是{A}。」',f:()=>r('a','是我啊。……我笑得好開心。')},{t:'「是我。」',f:()=>r('me','是你。我要記住。')},{t:'「是燈。」',f:()=>r('l','亮亮的。天黑，就不怕了。')}]));
+  const r=(k,s)=>{G.f.k4=k;say(a,s,3600);HUMN.forEach((f,i)=>setTimeout(()=>tone(f,.6,.035,'triangle'),i*420));later(4,()=>{flash('#fff3d6',1800,.85);later(1.2,()=>{kidBye();const t=['{A}把畫，貼在冰箱上。','後來每次去，{A}都問：這是誰畫的？畫得真好。'];albAdd('k','k4',T(t[1]));endAct(t,DRAW()?`<img src="${DRAW()}" alt="你的畫" class="kimg">`:'')})})}}};
+
+/* 圖畫留在家裡 */
+const DRP={kitchen:[88,64,8.5,-3],nursing:[74,32,10,2],bedroom:[41,27,8.5,-2]};
+{const _b=buildSpots;buildSpots=function(){_b();const p=DRP[W.room],d=G.f&&G.f.draw&&DRAW();if(!p||!d||W.mode==='mem'||W.mode==='kid'||(W.room==='bedroom'&&W.act!==ACT.p5))return;const i=new Image();i.src=d;i.className='kwall';i.alt='';i.style.cssText=`left:${p[0]}%;top:${p[1]}%;width:${p[2]}%;transform:translate(-50%,-50%) rotate(${p[3]}deg)`;$('#spots').prepend(i)}}
+const K4L={a:'這個人，笑得好開心。是誰呢。',me:'一個小孩。我說過，要記住。',l:'是燈。天黑，就不怕了。'};
+/* 單獨走一次 */
+function soloKid(){W.sv=JSON.stringify(G);W.solo=1;Object.assign(G,{ch:1,step:3,f:{},log:[],notes:[],plan:null});$('#title').style.display='none';if(!AU.on)$('#tSound').click();runStep()}
+function soloEnd(){const d=DRAW();card(`${d?`<img src="${d}" alt="你的畫" class="kimg">`:scene('living',[[G.pat,1],KS()])}<p class="k">隔壁的小孩</p><p>${esc(T('{A}不記得你的名字。'))}<br>${esc(T('可是每次開門，都在笑。'))}</p>`,'回標題',titleScreen)}
+
 /* ---------- 回憶相簿（跨輪保存） ---------- */
-const ALB=(()=>{try{return JSON.parse(localStorage.getItem('fog-alb')||'{}')}catch(e){return{}}})();['y','a','e'].forEach(k=>ALB[k]=ALB[k]||{});
+const ALB=(()=>{try{return JSON.parse(localStorage.getItem('fog-alb')||'{}')}catch(e){return{}}})();['y','a','e','k'].forEach(k=>ALB[k]=ALB[k]||{});
 function albAdd(sec,id,t){if(ALB[sec][id])return;ALB[sec][id]=t;try{localStorage.setItem('fog-alb',JSON.stringify(ALB))}catch(e){}}
 const ALS=()=>{const ys=YR.flatMap((y,i)=>Object.keys(y.sp).map(k=>['y','y'+i+k,['十歲','第一份工作','孩子出生','騎腳踏車'][i]])),
   as=[['door','大門'],['photo','全家福'],['sofa','沙發'],['kettle','水壺'],['bed','床'],['book','本子'],['dresser','五斗櫃'],['shelf','書櫃']].map(([k,n])=>['a',k,'之後・'+n]),
-  es=[...Object.keys(PLACE).map(k=>['e',k,'結局・'+PLACE[k].n]),['e','last','結局・叫出名字']];return[ys,as,es]};
+  es=[...Object.keys(PLACE).map(k=>['e',k,'結局・'+PLACE[k].n]),['e','last','結局・叫出名字']],ks=[['k','k2found','躲貓貓・找到了'],['k','k2knock','躲貓貓・咚咚'],['k','k2wait','躲貓貓・等'],['k','k3','小燈籠'],['k','k4','圖畫']];return[ys,as,es,ks]};
 const albN=()=>{const L=ALS().flat();return[L.filter(([s,k])=>ALB[s][k]).length,L.length]};
-function renderAlbum(){$('#page').classList.add('on');W.stopped=true;const[ys,as,es]=ALS(),[n,tot]=albN();
+function renderAlbum(){$('#page').classList.add('on');W.stopped=true;const[ys,as,es,kd]=ALS(),[n,tot]=albN();
   const grid=L=>`<div class="malb">${L.map(([s,k,lb])=>ALB[s][k]?`<div><small>${esc(lb)}</small>${esc(ALB[s][k])}</div>`:`<div class="no">？</div>`).join('')}</div>`;
   $('#pbox').innerHTML=`<h2 class="serif" style="text-align:center">回憶相簿</h2><p class="serif" style="text-align:center;margin:-6px 0 14px;color:var(--soft)">${n} / ${tot}　換一個人生、一個選擇，會想起不一樣的事。</p>
-<p class="kick">那一年</p>${grid(ys)}<p class="kick">之後</p>${grid(as)}<p class="kick">結局</p>${grid(es)}<div class="row"><button class="btn" id="abk">回去</button></div>`;
+<p class="kick">那一年</p>${grid(ys)}<p class="kick">之後</p>${grid(as)}<p class="kick">隔壁的小孩</p>${grid(kd)}${DRAW()?`<img src="${DRAW()}" class="kimg" alt="你的畫">`:''}<p class="kick">結局</p>${grid(es)}<div class="row"><button class="btn" id="abk">回去</button></div>`;
   $('#abk').onclick=()=>{$('#page').classList.remove('on');titleScreen()}}
 for(const k in ACT)ACT[k]._keys=new Set([...Object.keys(ACT[k]),'_keys']);
 /* ================= 結尾 ================= */
@@ -1039,12 +1191,13 @@ function ending(){W.act=null;clearActors();save();
    ['street','第三年・回家的路',F.p3==='home'?`走到了${BI().dest[0]}，那是很久以前的地方。`:'走到腳痠，坐在路邊。',F.c3==='hug'?'找到了，抱住了。':F.c3==='police'?'派出所打來。':'找到了，喊了一聲。'],
    ['living','第四年・你是誰',F.rec?'認出來了，一下下。':'不認得那張臉。',F.collapse?'撐不住，睡著了。':F.c4>=4?'每一件都做了。':'有幾件，留到明天。'],
    [F.place&&F.place!=='care'?'bedroom':'nursing','第五年・燈',F.last?'最後叫出了名字。':'窗邊很亮。',F.c5==='play'?'被叫成別人的名字，就當那個人。':'坐到天黑。']];
-  if(F.fam0!=null||F.fam!=null)pol.push(['kitchen','家人群組',(F.fam||0)>=5?'「這週換我。」':(F.fam||0)>=2?'有人問你：還好嗎？':'群組很安靜。',(F.fam||0)>=2?'說出口，就不是一個人扛。':'很多話，沒有打出來。']);
-  if(F.after)pol.push(['living','之後・空房子',`收好了${F.after}樣東西。`,'燈亮著。']);
+  if(F.fam0!=null||F.fam!=null)pol.push(['kitchen','家人群組',(F.fam||0)>=5?'「這週換我。」':(F.fam||0)>=2?'有人問你：還好嗎？':'群組很安靜。',(F.fam||0)>=2?'說出口，就不是一個人扛。':'很多話，沒有打出來。',[[G.car,1]]]);
+  if(F.k2||F.draw)pol.push(['living','隔壁的小孩',{found:'躲貓貓，一下子就被找到。',knock:'咚咚。躲在這裡。',wait:'躲了好久，自己走出來。'}[F.k2]||'躲貓貓。',F.draw?'冰箱上，多了一張畫。':'',[[G.pat,1],KS()],F.draw&&DRAW()]);
+  if(F.after)pol.push(['living','之後・空房子',`收好了${F.after}樣東西。`,'燈亮著。',[[G.car,1]]]);
   albAdd('e',PLACE[F.place]?F.place:'care',T((PLACE[F.place]||PLACE.care).e));if(F.last)albAdd('e','last','最後，叫出了名字。');
   const WHO=[[G.pat,G.car],[G.pat],[G.pat,G.car],[[G.pat,1],G.car],[[G.pat,1],G.car],[[G.car,1]]];
   $('#page').classList.add('on');$('#pbox').innerHTML=`<p class="kick" style="text-align:center;letter-spacing:.3em">霧裡的燈</p>
-<div class="polas">${pol.map((p,i)=>`<div class="pola" style="--r:${[-2,1.5,-1,2,-1.5,1][i]}deg;animation-delay:${.4+i*1.1}s">${scene(p[0],WHO[i],i===2&&F.p3!=='home')}<b>${p[1]}</b><p>${i>4?'':'霧裡：'}${esc(T(p[2]))}</p><p>${i>4?'':'燈下：'}${esc(T(p[3]))}</p></div>`).join('')}</div>
+<div class="polas">${pol.map((p,i)=>`<div class="pola" style="--r:${[-2,1.5,-1,2,-1.5,1][i%6]}deg;animation-delay:${.4+i*1.1}s">${p[5]?`<img src="${p[5]}" alt="" style="filter:none;object-fit:contain;background:#fbf5e6">`:scene(p[0],p[4]||WHO[i],i===2&&F.p3!=='home')}<b>${p[1]}</b><p>${i>4?'':'霧裡：'}${esc(T(p[2]))}</p><p>${i>4?'':'燈下：'}${esc(T(p[3]))}</p></div>`).join('')}</div>
 <p class="endq" style="animation:in 1.6s 6.2s both">你扮演了${esc(G.pn)}，也扮演了${esc(G.kn)}。<br>${F.luc?`${esc(MA())}說過：「${esc(T(F.luc))}」<br>`:''}${PLACE[F.place]?esc(T(PLACE[F.place].e))+'<br>':''}${(G.life||0)>=2?'小安一直都在。你們還是會約吃飯。':'後來，你和小安很少見面了。上個月，她傳來一張海的照片。'}<br>${endMsg()}</p>
 ${(G.notes||[]).length?`<p class="kick" style="text-align:center;margin-top:20px">${esc(G.pn)}的本子</p><div class="nb" style="max-width:480px;animation:in 1.6s 7s both">${pages(G.notes)}</div>`:''}
 <div id="lnt"></div>
@@ -1054,24 +1207,25 @@ ${(G.notes||[]).length?`<p class="kick" style="text-align:center;margin-top:20px
   endNote($('#lnt'));SFX.soft()}
 
 /* ================= 標題 ================= */
-function titleScreen(){W.act=null;W.stopped=true;clearActors();$('#page').classList.remove('on');const t=$('#title');t.style.display='';
+function titleScreen(){kidBye();if(W.solo){W.solo=0;const o=JSON.parse(W.sv);for(const k in G)delete G[k];Object.assign(G,o)}W.act=null;W.stopped=true;clearActors();$('#page').classList.remove('on');const t=$('#title');t.style.display='';
   const sv=load();
   G.pat=G.pat||'gma';G.car=G.car||'dau';
   const fill=()=>{G.pn=pick(FN[G.pat]);G.kn=pick(KID[G.car]);G.sib=pick(SIB[G.pat])};if(!G.pn)fill();
-  $('#tbox').innerHTML=`<h1>霧裡的燈</h1><p class="sub">輪流扮演記憶起霧的人，和照顧他的人。<br>同一天，兩邊都盡力了。</p>
+  $('#tbox').innerHTML=`<h1>霧裡的燈</h1><p class="sub">輪流扮演記憶起霧的人、照顧他的人，<br>還有隔壁的小孩。</p>
 ${sv?`<button class="big" id="cont">繼續（${CH[sv.ch]?CH[sv.ch].n:'結尾'}）</button><br>`:''}
 <div class="pick">
 <fieldset><legend>記憶起霧的人</legend><div class="who">${['gma','gpa'].map(k=>`<button data-p="${k}" aria-pressed="${G.pat===k}"><img src="img/${k}_st.webp" alt="">${k==='gma'?'媽媽':'爸爸'}</button>`).join('')}</div>
 <label>名字<input id="ipn" maxlength="4" value="${esc(G.pn)}"></label><label>以前的工作</label><div class="chips" style="margin:4px 0 0">${Object.entries(BIO).map(([k,b])=>`<button data-b="${k}" aria-pressed="${G.bio===k}">${b.n}</button>`).join('')}<button data-b="own" aria-pressed="${G.bio==='own'}">自己填</button></div>${G.bio==='own'?`<label>以前做什麼<input id="ijob" maxlength="8" placeholder="例如：理髮師" value="${esc(G.job||'')}"></label>`:''}</fieldset>
 <fieldset><legend>照顧的人</legend><div class="chips" style="margin:0 0 8px">${Object.entries(REL).map(([k,n])=>`<button data-r="${k}" aria-pressed="${(G.rel||'child')===k}">${n}</button>`).join('')}</div><div class="who">${G.rel==='spouse'?`<button aria-pressed="true"><img src="img/${G.car}_st.webp" alt="">${G.car==='gpa'?'老伴（他）':'老伴（她）'}</button>`:['dau','son'].map(k=>`<button data-c="${k}" aria-pressed="${G.car===k}"><img src="img/${k}_st.webp" alt="">${k==='dau'?'女生':'男生'}</button>`).join('')}</div>
 <label>現在的工作</label><div class="chips" style="margin:4px 0 8px">${Object.entries(CJ).map(([k,b])=>`<button data-j="${k}" aria-pressed="${G.cj===k}">${b.n}</button>`).join('')}<button data-j="own" aria-pressed="${G.cj==='own'}">自己填</button></div>${G.cj==='own'?`<label>做什麼<input id="icjob" maxlength="8" placeholder="例如：廚師" value="${esc(G.cjob||'')}"></label>`:''}<label>小名<input id="ikn" maxlength="4" value="${esc(G.kn)}"></label></fieldset></div>
-<button class="big" id="start">${sv?'重新開始':'開始'}</button><button class="ghost" id="tb">燈火站</button><button class="ghost" id="talb">回憶相簿 ${albN().join('/')}</button><button class="ghost" id="ttip">照顧筆記 ${tipsGet().length}/${TIPK.length}</button>
-<p class="howto">電腦：← → 走路・E 互動・Q 想一想・Esc 暫停・選單可用 ↑ ↓<br>手機：◀ ▶ 走路，也可以點地板；✋ 互動；💭 想一想<br>手把：左類比／十字鍵走路・A 互動・X／Y 想一想・Start 暫停<br>一輪約 25～35 分鐘，進度會自動存。</p>`;
+<button class="big" id="start">${sv?'重新開始':'開始'}</button><button class="ghost" id="tkid">🏮 隔壁的小孩（新）</button><button class="ghost" id="tb">燈火站</button><button class="ghost" id="talb">回憶相簿 ${albN().join('/')}</button><button class="ghost" id="ttip">照顧筆記 ${tipsGet().length}/${TIPK.length}</button>
+<p class="howto">電腦：← → 走路・E 互動・Q 想一想・Esc 暫停・選單可用 ↑ ↓<br>手機：◀ ▶ 走路，也可以點地板；✋ 互動；💭 想一想<br>手把：左類比／十字鍵走路・A 互動・X／Y 想一想・Start 暫停<br>一輪約 35～45 分鐘，進度會自動存。</p>`;
   t.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{G.pat=b.dataset.p;G.pn=pick(FN[G.pat]);G.sib=pick(SIB[G.pat]);fixCar();titleScreen()});
   t.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{G.car=b.dataset.c;G.kn=pick(KID[G.car]);titleScreen()});
   t.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const was=G.rel==='spouse';G.rel=b.dataset.r;if(was&&G.rel!=='spouse'){G.car='dau';G.kn=pick(KID.dau)}fixCar();titleScreen()});
   t.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{G.bio=b.dataset.b;titleScreen()});
   $('#ipn').oninput=e=>G.pn=e.target.value.trim()||G.pn;if($('#ijob'))$('#ijob').oninput=e=>G.job=e.target.value.trim();if($('#icjob'))$('#icjob').oninput=e=>G.cjob=e.target.value.trim();t.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{G.cj=b.dataset.j;titleScreen()});$('#ikn').oninput=e=>G.kn=e.target.value.trim()||G.kn;
+  $('#tkid').onclick=soloKid;
   $('#start').onclick=()=>{Object.assign(G,{ch:0,step:0,f:{},sup:[],fat:0,log:[],notes:[],plan:null,life:0,mem:{},v:4});t.style.display='none';if(!AU.on)$('#tSound').click();runStep()};
   if(sv)$('#cont').onclick=()=>{if((sv.v||0)<4){if(sv.ch<4&&sv.step>0)sv.step++;sv.v=4}Object.assign(G,sv);t.style.display='none';if(!AU.on)$('#tSound').click();runStep()};
   $('#tb').onclick=renderBoard;$('#talb').onclick=renderAlbum;$('#ttip').onclick=renderTips}
@@ -1184,6 +1338,9 @@ const TIPS={p1:['忘記剛發生的事','失智初期最常見的是「近期記
  p4:['認不得臉','中後期可能認不出家人，把子女當成自己的兄弟姊妹。名字會先忘，感覺留得比較久。'],
  c4:['照顧者也要被照顧','長照專線 1966 可以申請喘息服務、日間照顧。撐不住的時候，家庭照顧者關懷專線 0800-507-272。'],
  c5:['走進他的世界','被叫錯名字時，順著回應往往比糾正更讓人安心。陪伴本身就是照顧。'],
+ k2:['怎麼跟孩子說','可以直接告訴孩子：他的腦生病了，會忘記，不是不喜歡你。忘記，不是誰的錯。'],
+ k3:['傍晚以後','天黑後比較容易不安、想出門。先開燈、陪著走一段，再一起回家，常常比攔住有用。'],
+ k4:['一起做一件事','畫畫、唱歌、摺衣服，不用記得規則也能一起做。像不像，不重要。'],
  p5:['情緒會留下來','就算記不得你來過，被陪伴時的安心感，會在身上留一段時間。']};
 const TIPK=Object.keys(TIPS);
 const tipsGet=()=>{try{return JSON.parse(localStorage.getItem('fog-tips')||'[]')}catch(e){return[]}};
@@ -1203,9 +1360,9 @@ const runMul=dt=>{if(W.mode!=='car'||!P)return 1;const k=W.keys,d=(k.r||k.gr?1:0
 function lsz(c){const r=c.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*d),h=Math.round(r.height*d);if(c.width!==w||c.height!==h){c.width=w;c.height=h}return[w,h]}
 function drawLit(ts){const c=LX.lc,[w,h]=lsz(c),g=c.getContext('2d');g.clearRect(0,0,w,h);if(!W.act||!P||$('#stage').classList.contains('sepia'))return;
   const m=((W.min??720)%1440+1440)%1440,night=m>=1110||m<330,dusk=m>=960&&m<1110,morn=m>=330&&m<600,px=P.x/100*w,py=h*.62;
-  if(night){const a=W.mode==='pat'?.5:.42;g.fillStyle=`rgba(8,12,34,${a})`;g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-out';
-    const R=w*(W.mode==='pat'?.22:.3),gr=g.createRadialGradient(px,py,0,px,py,R);gr.addColorStop(0,'rgba(0,0,0,.95)');gr.addColorStop(.55,'rgba(0,0,0,.6)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);
-    g.globalCompositeOperation='lighter';const fl=.9+.1*Math.sin(ts*.006)*Math.sin(ts*.0023),gw=g.createRadialGradient(px,py,0,px,py,R*.8);gw.addColorStop(0,`rgba(255,190,110,${.2*fl})`);gw.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=gw;g.fillRect(0,0,w,h)}
+  if(night){const lp=W.lamp,a=lp!=null?.82:W.mode==='pat'?.5:.42;g.fillStyle=`rgba(8,12,34,${a})`;g.fillRect(0,0,w,h);g.globalCompositeOperation='destination-out';
+    const R=lp!=null?w*(.07+.3*lp):w*(W.mode==='pat'?.22:.3),gr=g.createRadialGradient(px,py,0,px,py,R);gr.addColorStop(0,'rgba(0,0,0,.95)');gr.addColorStop(.55,'rgba(0,0,0,.6)');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    g.globalCompositeOperation='lighter';const fl=.9+.1*Math.sin(ts*.006)*Math.sin(ts*.0023),gw=g.createRadialGradient(px,py,0,px,py,R*.8);gw.addColorStop(0,`rgba(255,190,110,${.2*fl*(lp??1)})`);gw.addColorStop(1,'rgba(255,170,90,0)');g.fillStyle=gw;g.fillRect(0,0,w,h)}
   else{const tint=dusk?[255,140,60,.16]:morn?[255,214,150,.1]:[255,245,225,.04];g.globalCompositeOperation='soft-light';g.fillStyle=`rgba(${tint.join(',')})`;g.fillRect(0,0,w,h);
     g.globalCompositeOperation='lighter';const sh=dusk?.09:morn?.08:.035,ang=dusk?-.5:morn?.45:.15,x0=dusk?w*.92:w*.12;
     for(let i=0;i<3;i++){const sway=Math.sin(ts*.0003+i)*.02*w,x=x0+(i-1)*w*.07+sway;g.save();g.translate(x,-h*.05);g.rotate(ang);const gr=g.createLinearGradient(0,0,0,h*1.2);gr.addColorStop(0,`rgba(255,225,170,${sh})`);gr.addColorStop(1,'rgba(255,225,170,0)');g.fillStyle=gr;g.fillRect(-w*.03*(1+i*.4),0,w*.06*(1+i*.4),h*1.3);g.restore()}}
@@ -1216,7 +1373,7 @@ function drawWisp(ts){const c=LX.wc,[w,h]=lsz(c),g=c.getContext('2d');g.clearRec
   const lv=(typeof fogLvl==='function'?fogLvl():1)+(W.C<40?1:0),col=W.fogC||'233,231,239';if(lv<=0)return;
   for(const o of LX.wisp){o.x+=o.v*.016;if(o.x<-.4)o.x=1.4;if(o.x>1.4)o.x=-.4;const x=o.x*w,y=(o.y+Math.sin(ts*.0004+o.p)*.03)*h,r=o.r*w,d=Math.abs(o.x-P.x/100);
     const a=Math.min(.32,.07*lv)*Math.min(1,d*2.2+.15),gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,`rgba(${col},${a})`);gr.addColorStop(1,`rgba(${col},0)`);g.fillStyle=gr;g.beginPath();g.ellipse(x,y,r,r*.45,0,0,7);g.fill()}}
-{const _d=draw;draw=function(){_d();const ts=performance.now();try{drawLit(ts);drawWisp(ts)}catch(e){}}}
+{const _d=draw;draw=function(){_d();const ts=performance.now();try{drawLit(ts);drawWisp(ts);if(W.act?.paint&&W.act.ready&&P&&!W.stopped){const[w,h]=lsz(LX.wc);W.act.paint(LX.wc.getContext('2d'),w,h,ts)}}catch(e){}}}
 
 /* ===== v7 大進化：喘口氣・照顧資源手冊・這幾年・PWA ===== */
 const RES=[
