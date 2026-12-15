@@ -326,10 +326,15 @@ function clearActors(){$('#actors').innerHTML='';W.acts=[];P=null}
 function sprSrc(a){if(a.walk&&!a.sit){const f=Math.floor(performance.now()/95+(a.ph||0)*2)%8;return `img/${a.spr}_w${f}.webp`}return `img/${a.spr}_${a.sit?'sit':'st'}.webp`}
 ['gma','gpa','dau','son'].forEach(k=>['w0','w1','w2','w3','w4','w5','w6','w7','st','sit'].forEach(w=>{new Image().src=`img/${k}_${w}.webp`}));
 const later=(s,f)=>W.tm.push({t:s,f});
+/* 背景預載：所有場景圖先下載+解碼，換房時等圖好了才淡入，避免黑底/延遲 */
+const BGC={},BGI=[];function bgLoad(r){if(!BGC[r]){const m=new Image();BGI.push(m);m.src=`img/${r}.webp`;BGC[r]=(m.decode?m.decode():new Promise((ok,no)=>{m.onload=ok;m.onerror=no})).catch(()=>{})}return BGC[r]}
+Object.keys(ROOM).concat(['m_baby','m_bike','m_train']).forEach(bgLoad);
 function setRoom(r,x){W.room=r;if(P){P.room=r;if(x!=null)P.x=x}
-  $('#bg').src=`img/${r==='clinic'?'clinic':r}.webp`;buildSpots();W.act?.enter?.(r)}
+  const b=$('#bg'),u=`img/${r}.webp`;if(!b.src.endsWith(u))b.src=u;buildSpots();W.act?.enter?.(r)}
 function goRoom(to,x){const st=$('#stage');st.classList.add('fade');W.pause++;
-  const a=W.act;setTimeout(()=>{W.pause=Math.max(0,W.pause-1);if(W.act!==a)return;setRoom(to,x);st.classList.remove('fade')},330)}
+  const a=W.act,t0=performance.now();let done=0;
+  const go=()=>{if(done++)return;W.pause=Math.max(0,W.pause-1);if(W.act!==a){st.classList.remove('fade');return}setRoom(to,x);const b=$('#bg');(b.decode?b.decode():Promise.resolve()).catch(()=>{}).then(()=>requestAnimationFrame(()=>st.classList.remove('fade')))};
+  Promise.race([bgLoad(to),new Promise(r=>setTimeout(r,2500))]).then(()=>setTimeout(go,Math.max(0,330-(performance.now()-t0))))}
 function spotsOf(r){const base=ROOM[r].sp,o={};for(const k in base)o[k]={id:k,x:base[k][0],y:base[k][1],n:base[k][2],v:base[k][3]};
   if(r==='bedroom'&&((W.mode==='pat'&&G.ch<4&&W.act!==ACT.tut)||(W.mode==='car'&&(G.notes||[]).length)))o.note={id:'note',x:58,y:66,n:'本子',v:'寫字的'};
   const h=W.act?.spots?.(r,o);return h||o}
