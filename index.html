@@ -250,6 +250,7 @@ textarea,.row input{width:100%;font:16px/1.6 "Noto Serif TC",serif;padding:10px 
 .epi h2{letter-spacing:.2em}
 @media (prefers-reduced-motion:reduce){.tw{opacity:1!important}#lo{display:none}}
 </style>
+<script src="stats.js?v=1" data-game="fog"></script>
 </head>
 <body>
 <div class="bar"><b>霧裡的燈</b>
@@ -605,7 +606,7 @@ const ACT={};
 
 function runStep(){if(W.solo&&G.ch<5&&!/^k/.test(CH[G.ch].acts[G.step]||'')){G.ch++;G.step=3;return G.ch>3?soloEnd():runStep()}save();kidBye();W.keys.e=W.keys.te=0;W.stopped=false;W.ended=0;W.tm=[];W.inc=[];W.busy=0;W.lock=0;W.anch={};W.working=W.resting=false;W.extraHud=null;W.onE=null;W.noTp=0;W.nbW=W.nbRead=0;W.mis=0;W.bubs=[];W.tasks=null;$('#stage').classList.remove('sepia');$('#bg').style.filter='';$('#bubbles').innerHTML='';$('#thought').classList.remove('on');
   W.pause=0;$('#menu').classList.remove('on');$('#card').classList.remove('on');W.menuOpen=null;
-  const c=CH[G.ch];if(!c)return ending();const id=c.acts[G.step];if(!id){G.ch++;G.step=0;return runStep()}
+  const c=CH[G.ch];if(!c)return ending();const id=c.acts[G.step];if(!id){G.ch++;G.step=0;window.GSTAT&&GSTAT('first');return runStep()}
   clearActors();{const a=ACT[id];for(const k of Object.keys(a))if(!a._keys.has(k))delete a[k];a.ready=0;}W.act=ACT[id];W.act.speed=W.act.speed||(()=>W.mode==='pat'?[22,20,17,14,9][G.ch]:carSpeed());
   if(id==='tut')return card(`${scene('living',[G.pat])}<p class="k">開始之前</p><h2>怎麼玩</h2><p>先在家裡走走看。</p><p style="margin-top:10px"><a href="#" id="tskip" style="color:#a39f9a;font-size:14px">跳過</a></p>`,'開始',()=>{ACT.tut.init();ACT.tut.ready=1}),setTimeout(()=>{const k=$('#tskip');if(k)k.onclick=e=>{e.preventDefault();finishTut()}},50);
   if(G.step===0)return chapterCard(c,()=>beginAct(id));beginAct(id)}
@@ -1195,7 +1196,7 @@ const DRP={kitchen:[88,64,8.5,-3],nursing:[74,32,10,2],bedroom:[41,27,8.5,-2]};
 const K4L={a:'這個人，笑得好開心。是誰呢。',me:'一個小孩。我說過，要記住。',l:'是燈。天黑，就不怕了。'};
 /* 單獨走一次 */
 function soloKid(){W.sv=JSON.stringify(G);W.solo=1;Object.assign(G,{ch:1,step:3,f:{},log:[],notes:[],plan:null});$('#title').style.display='none';if(!AU.on)$('#tSound').click();runStep()}
-function soloEnd(){const d=DRAW();card(`${d?`<img src="${d}" alt="你的畫" class="kimg">`:scene('living',[[G.pat,1],KS()])}<p class="k">隔壁的小孩</p><p>${esc(T('{A}不記得你的名字。'))}<br>${esc(T('可是每次開門，都在笑。'))}</p>`,'回標題',titleScreen)}
+function soloEnd(){window.GSTAT&&GSTAT('clear');const d=DRAW();card(`${d?`<img src="${d}" alt="你的畫" class="kimg">`:scene('living',[[G.pat,1],KS()])}<p class="k">隔壁的小孩</p><p>${esc(T('{A}不記得你的名字。'))}<br>${esc(T('可是每次開門，都在笑。'))}</p>`,'回標題',titleScreen)}
 
 /* ---------- 回憶相簿（跨輪保存） ---------- */
 const ALB=(()=>{try{return JSON.parse(localStorage.getItem('fog-alb')||'{}')}catch(e){return{}}})();['y','a','e','k'].forEach(k=>ALB[k]=ALB[k]||{});
@@ -1213,7 +1214,7 @@ for(const k in ACT)ACT[k]._keys=new Set([...Object.keys(ACT[k]),'_keys']);
 /* ================= 結尾 ================= */
 function endMsg(){const ks=G.ks??60,hp=G.hp??60,M=MA();
   return (ks>=60&&hp>=50?'你們都還留著一點力氣，給彼此。':ks>=60?`你把好多力氣給了${M}。剩下的，記得留給自己。`:hp>=50?`你替自己留了一點力氣。那也是在照顧${M}。`:'你們都很累了。那幾年，誰都沒有放開手。')+'<br>每一個選擇，都是那一天的你，能給的。'}
-function ending(){W.act=null;clearActors();save();
+function ending(){W.act=null;window.GSTAT&&GSTAT('clear');clearActors();save();
   const F=G.f,K=male()?'他':'她';
   const pol=[
    ['kitchen','第一年・一壺茶',F.burnt?'水壺燒乾了。':'茶泡好了。',F.early?'早點發現，早點看醫生。':'那時候，還以為只是健忘。'],
@@ -1261,8 +1262,8 @@ ${sv?`<button class="big" id="cont">繼續（${CH[sv.ch]?CH[sv.ch].n:'結尾'}�
   const who1=()=>{$('#who1').textContent=`${G.pn}（${G.pat==='gma'?'媽媽':'爸爸'}，${G.bio==='own'?(G.job||'自己填'):BIO[G.bio].n}）和 ${G.kn}（${G.rel==='spouse'?'老伴':REL[G.rel||'child']}）的五年`};who1();
   $('#cust').ontoggle=e=>{W.cust=e.target.open};['#ipn','#ijob','#ikn'].forEach(q=>{const i=$(q);i&&i.addEventListener('input',who1)});
   $('#tkid').onclick=soloKid;
-  $('#start').onclick=()=>{Object.assign(G,{ch:0,step:0,f:{},sup:[],fat:0,log:[],notes:[],plan:null,life:0,mem:{},v:4});t.style.display='none';if(!AU.on)$('#tSound').click();runStep()};
-  if(sv)$('#cont').onclick=()=>{if((sv.v||0)<4){if(sv.ch<4&&sv.step>0)sv.step++;sv.v=4}Object.assign(G,sv);t.style.display='none';if(!AU.on)$('#tSound').click();runStep()};
+  $('#start').onclick=()=>{window.GSTAT&&GSTAT('start');Object.assign(G,{ch:0,step:0,f:{},sup:[],fat:0,log:[],notes:[],plan:null,life:0,mem:{},v:4});t.style.display='none';if(!AU.on)$('#tSound').click();runStep()};
+  if(sv)$('#cont').onclick=()=>{window.GSTAT&&GSTAT('start');if((sv.v||0)<4){if(sv.ch<4&&sv.step>0)sv.step++;sv.v=4}Object.assign(G,sv);t.style.display='none';if(!AU.on)$('#tSound').click();runStep()};
   $('#tb').onclick=renderBoard;$('#talb').onclick=renderAlbum;$('#ttip').onclick=renderTips}
 $('#tHome').onclick=()=>{$('#page').classList.remove('on');titleScreen()};
 $('#tBoard').onclick=renderBoard;
