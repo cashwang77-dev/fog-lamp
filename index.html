@@ -117,6 +117,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #title h1{font:700 clamp(40px,9vw,76px)/1.1 "Noto Serif TC",serif;margin:0;letter-spacing:.12em}
 #title .sub{font:clamp(16px,2.6vw,20px)/1.9 "Noto Serif TC",serif;color:#cfc8ba;margin:14px 0 26px}
 .pick{display:grid;grid-template-columns:1fr 1fr;gap:14px;text-align:left;margin:0 0 18px}
+#title .who1{font-size:15px;margin:10px 0 14px}.big.sec{background:transparent;color:var(--lamp);border:1px solid var(--lamp)}.cust{margin:0 0 18px;text-align:left}.cust summary{min-height:44px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;cursor:pointer;text-align:center;font-size:15px}.cust[open] summary{margin-bottom:12px}
 .pick fieldset{border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:0;background:rgba(31,35,48,.6)}
 .pick legend{color:var(--lamp);font-size:13px;letter-spacing:.2em;padding:0 6px}
 .pick .who{display:flex;gap:8px;justify-content:center}
@@ -1239,21 +1240,26 @@ ${(G.notes||[]).length?`<p class="kick" style="text-align:center;margin-top:20px
 function titleScreen(){kidBye();if(W.solo){W.solo=0;const o=JSON.parse(W.sv);for(const k in G)delete G[k];Object.assign(G,o)}W.act=null;W.stopped=true;clearActors();$('#page').classList.remove('on');const t=$('#title');t.style.display='';
   const sv=load();
   G.pat=G.pat||'gma';G.car=G.car||'dau';
-  const fill=()=>{G.pn=pick(FN[G.pat]);G.kn=pick(KID[G.car]);G.sib=pick(SIB[G.pat])};if(!G.pn)fill();
+  const fill=()=>{G.pn=pick(FN[G.pat]);G.kn=pick(KID[G.car]);G.sib=pick(SIB[G.pat])};if(!G.pn){if(sv&&sv.pn)['pat','car','rel','job','cj','cjob','bio','pn','kn','sib'].forEach(k=>{if(sv[k]!=null)G[k]=sv[k]});else fill()}
   $('#tbox').innerHTML=`<h1>霧裡的燈</h1><p class="sub">輪流扮演記憶起霧的人、照顧他的人，<br>還有隔壁的小孩。</p>
 ${sv?`<button class="big" id="cont">繼續（${CH[sv.ch]?CH[sv.ch].n:'結尾'}）</button><br>`:''}
+<button class="big${sv?' sec':''}" id="start">${sv?'重新開始':'開始'}</button>
+<p class="sub who1" id="who1"></p>
+<details class="cust" id="cust"${W.cust?' open':''}><summary>改成自己家的樣子（名字・工作・關係）</summary>
 <div class="pick">
 <fieldset><legend>記憶起霧的人</legend><div class="who">${['gma','gpa'].map(k=>`<button data-p="${k}" aria-pressed="${G.pat===k}"><img src="img/${k}_st.webp" alt="">${k==='gma'?'媽媽':'爸爸'}</button>`).join('')}</div>
 <label>名字<input id="ipn" maxlength="4" value="${esc(G.pn)}"></label><label>以前的工作</label><div class="chips" style="margin:4px 0 0">${Object.entries(BIO).map(([k,b])=>`<button data-b="${k}" aria-pressed="${G.bio===k}">${b.n}</button>`).join('')}<button data-b="own" aria-pressed="${G.bio==='own'}">自己填</button></div>${G.bio==='own'?`<label>以前做什麼<input id="ijob" maxlength="8" placeholder="例如：理髮師" value="${esc(G.job||'')}"></label>`:''}</fieldset>
 <fieldset><legend>照顧的人</legend><div class="chips" style="margin:0 0 8px">${Object.entries(REL).map(([k,n])=>`<button data-r="${k}" aria-pressed="${(G.rel||'child')===k}">${n}</button>`).join('')}</div><div class="who">${G.rel==='spouse'?`<button aria-pressed="true"><img src="img/${G.car}_st.webp" alt="">${G.car==='gpa'?'老伴（他）':'老伴（她）'}</button>`:['dau','son'].map(k=>`<button data-c="${k}" aria-pressed="${G.car===k}"><img src="img/${k}_st.webp" alt="">${k==='dau'?'女生':'男生'}</button>`).join('')}</div>
-<label>現在的工作</label><div class="chips" style="margin:4px 0 8px">${Object.entries(CJ).map(([k,b])=>`<button data-j="${k}" aria-pressed="${G.cj===k}">${b.n}</button>`).join('')}<button data-j="own" aria-pressed="${G.cj==='own'}">自己填</button></div>${G.cj==='own'?`<label>做什麼<input id="icjob" maxlength="8" placeholder="例如：廚師" value="${esc(G.cjob||'')}"></label>`:''}<label>小名<input id="ikn" maxlength="4" value="${esc(G.kn)}"></label></fieldset></div>
-<button class="big" id="start">${sv?'重新開始':'開始'}</button><button class="ghost" id="tkid">🏮 隔壁的小孩（新）</button><button class="ghost" id="tb">燈火站</button><button class="ghost" id="talb">回憶相簿 ${albN().join('/')}</button><button class="ghost" id="ttip">照顧筆記 ${tipsGet().length}/${TIPK.length}</button>
+<label>現在的工作</label><div class="chips" style="margin:4px 0 8px">${Object.entries(CJ).map(([k,b])=>`<button data-j="${k}" aria-pressed="${G.cj===k}">${b.n}</button>`).join('')}<button data-j="own" aria-pressed="${G.cj==='own'}">自己填</button></div>${G.cj==='own'?`<label>做什麼<input id="icjob" maxlength="8" placeholder="例如：廚師" value="${esc(G.cjob||'')}"></label>`:''}<label>小名<input id="ikn" maxlength="4" value="${esc(G.kn)}"></label></fieldset></div></details>
+<button class="ghost" id="tkid">🏮 隔壁的小孩（新）</button><button class="ghost" id="tb">燈火站</button><button class="ghost" id="talb">回憶相簿 ${albN().join('/')}</button><button class="ghost" id="ttip">照顧筆記 ${tipsGet().length}/${TIPK.length}</button>
 <p class="howto">電腦：← → 走路・E 互動・Q 想一想・Esc 暫停・選單可用 ↑ ↓<br>手機：◀ ▶ 走路，也可以點地板；✋ 互動；💭 想一想<br>手把：左類比／十字鍵走路・A 互動・X／Y 想一想・Start 暫停<br>一輪約 35～45 分鐘，進度會自動存。</p>`;
   t.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{G.pat=b.dataset.p;G.pn=pick(FN[G.pat]);G.sib=pick(SIB[G.pat]);fixCar();titleScreen()});
   t.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{G.car=b.dataset.c;G.kn=pick(KID[G.car]);titleScreen()});
   t.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{const was=G.rel==='spouse';G.rel=b.dataset.r;if(was&&G.rel!=='spouse'){G.car='dau';G.kn=pick(KID.dau)}fixCar();titleScreen()});
   t.querySelectorAll('[data-b]').forEach(b=>b.onclick=()=>{G.bio=b.dataset.b;titleScreen()});
   $('#ipn').oninput=e=>G.pn=e.target.value.trim()||G.pn;if($('#ijob'))$('#ijob').oninput=e=>G.job=e.target.value.trim();if($('#icjob'))$('#icjob').oninput=e=>G.cjob=e.target.value.trim();t.querySelectorAll('[data-j]').forEach(b=>b.onclick=()=>{G.cj=b.dataset.j;titleScreen()});$('#ikn').oninput=e=>G.kn=e.target.value.trim()||G.kn;
+  const who1=()=>{$('#who1').textContent=`${G.pn}（${G.pat==='gma'?'媽媽':'爸爸'}，${G.bio==='own'?(G.job||'自己填'):BIO[G.bio].n}）和 ${G.kn}（${G.rel==='spouse'?'老伴':REL[G.rel||'child']}）的五年`};who1();
+  $('#cust').ontoggle=e=>{W.cust=e.target.open};['#ipn','#ijob','#ikn'].forEach(q=>{const i=$(q);i&&i.addEventListener('input',who1)});
   $('#tkid').onclick=soloKid;
   $('#start').onclick=()=>{Object.assign(G,{ch:0,step:0,f:{},sup:[],fat:0,log:[],notes:[],plan:null,life:0,mem:{},v:4});t.style.display='none';if(!AU.on)$('#tSound').click();runStep()};
   if(sv)$('#cont').onclick=()=>{if((sv.v||0)<4){if(sv.ch<4&&sv.step>0)sv.step++;sv.v=4}Object.assign(G,sv);t.style.display='none';if(!AU.on)$('#tSound').click();runStep()};
