@@ -391,7 +391,7 @@ async function start() {
   bg('living'); await heart();
   try { window.GSTAT && GSTAT('clear'); } catch (e) { }
   actors([[PL[0].old + '_sit', 40, 'sit', 'p'], [PL[1].yg + '_sit', 60, 'sit f', 'c']]); glow(.8, 50, 55);
-  $('#g').classList.add('end'); const e = page(`<h2>燈還亮著</h2><p>謝謝你們陪彼此走這一段。</p><button class="go" id="re">換另外兩個人玩</button><br><a class="gh" href="index.html" style="display:inline-block">一個人玩的《霧裡的燈》</a><small>家裡有人開始忘記事情，想找人問問：<br>失智症關懷專線 0800-474-580（失智時，我幫您）</small>`, 1);
+  $('#g').classList.add('end'); const e = page(`<h2>燈還亮著</h2><p>謝謝你們陪彼此走這一段。</p><button class="go" id="re">換另外兩個人玩</button><br><a class="gh" href="index.html" style="display:inline-block">一個人玩的《霧裡的燈》</a><small>家裡有人開始忘記事情，想找人問問：<br>失智症關懷專線 0800-474-580（失智時，我幫您）</small><a class="gh" href="https://ko-fi.com/cash703856" target="_blank" rel="noopener" style="display:inline-block">☕ 贊助作者</a>`, 1);
   await press(e.querySelector('#re')); PL[0].n = PL[1].n = ''; title();
 }
 function title() {
@@ -399,7 +399,7 @@ function title() {
   bg('living'); actors([]); fog(.45); glow(.5, 78, 40); $('#skip').hidden = true;
   const pc = i => `<div class="pc"><div class="fc">${[['dau', 'gma', '女生'], ['son', 'gpa', '男生']].map(([y, o, n]) => `<button data-i="${i}" data-y="${y}" data-o="${o}" aria-label="${n}" aria-pressed="${PL[i].yg === y}"><img src="${IN(y + '_st')}" alt=""></button>`).join('')}</div><label>${i ? '另一個人' : '一個人'}<input id="n${i}" maxlength="6" placeholder="${['小霧', '小燈'][i]}" value="${esc(PL[i].n)}" autocomplete="off"></label></div>`;
   const p = page(`<h1>霧裡的燈</h1><p>兩個人坐在一起，用同一台手機玩。</p><div class="two">${pc(0)}${pc(1)}</div><button class="go" id="go">開始</button><small style="margin-top:10px">大約十五分鐘，中間會交換角色。沒有分數，想停就停。</small>
-<details><summary>帶活動的人看這裡</summary><ul><li>兩人一組，一組一台。平板比較好按，手機也可以。</li><li>「把燈交給誰」的時候，另一個人先轉開頭。</li><li>每一段都可以按右上角「跳過這段」。</li><li>畫面問「聊一下」的地方，讓他們慢慢聊，不用趕。</li><li>有人想起家裡的事、不想繼續，就停在那裡，陪一下就好。</li><li>名字和寫的話都不會存，也不會傳出去。</li></ul></details>`, 1);
+<details><summary>帶活動的人看這裡</summary><ul><li>兩人一組，一組一台。平板比較好按，手機也可以。</li><li>「把燈交給誰」的時候，另一個人先轉開頭。</li><li>每一段都可以按右上角「跳過這段」。</li><li>畫面問「聊一下」的地方，讓他們慢慢聊，不用趕。</li><li>有人想起家裡的事、不想繼續，就停在那裡，陪一下就好。</li><li>名字和寫的話都不會存，也不會傳出去。</li></ul></details><a class="gh" href="https://ko-fi.com/cash703856" target="_blank" rel="noopener" style="display:inline-block">☕ 贊助作者</a>`, 1);
   p.querySelectorAll('.fc button').forEach(b => b.onclick = () => { const i = +b.dataset.i; PL[i].yg = b.dataset.y; PL[i].old = b.dataset.o; p.querySelectorAll(`.fc [data-i="${i}"]`).forEach(q => q.setAttribute('aria-pressed', q === b)); });
   $('#go').onclick = () => start().catch(e => { console.error(e); title(); });
 }
