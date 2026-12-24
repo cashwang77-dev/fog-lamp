@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>霧裡的燈　兩個人玩</title>
+<meta name="description" content="兩個人、一台手機或平板，大約十五分鐘。一個人演記憶起霧的人，一個人演陪他的人，中間交換。">
+<meta property="og:title" content="霧裡的燈　兩個人玩">
+<meta property="og:description" content="兩個人、一台手機，大約十五分鐘。中間會交換角色。">
+<meta property="og:image" content="https://cashwang77-dev.github.io/fog-lamp/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#14121a"><link rel="apple-touch-icon" href="icon192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#14161d;--paper:#1f2330;--ink:#ece6da;--soft:#b3ada4;--line:#3b4254;--lamp:#f0a24a;--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:18px/1.7 "Noto Sans TC",system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+input,textarea{user-select:text;-webkit-user-select:text;font:inherit;color:var(--ink);background:#12141b;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--lamp);outline-offset:2px}
+.serif,h1,h2{font-family:"Noto Serif TC",serif}
+#g{position:fixed;inset:0;overflow:hidden}
+.ly{position:absolute;inset:0}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.1s,filter 1.2s}
+.bg.on{opacity:1}
+#dk{pointer-events:none;background:linear-gradient(transparent 45%,rgba(12,13,20,.72));transition:background 1s}
+#dk.n{background:linear-gradient(rgba(10,14,34,.52),rgba(10,12,26,.8))}
+.a{position:absolute;bottom:calc(16% + 40px);height:min(50vh,430px);transform:translateX(-50%);filter:drop-shadow(0 8px 6px rgba(0,0,0,.45));transition:left 1s ease-in-out,opacity .8s,filter 1s}
+.a.sit{height:min(46vh,395px)}
+.a img{height:100%;display:block;transform-origin:50% 100%;animation:br 4s ease-in-out infinite}
+.a.f img{animation:brf 4s ease-in-out infinite}
+.a.nod img{animation:nod .7s ease-in-out 2}
+.a.f.nod img{animation:nodf .7s ease-in-out 2}
+.a.sad{filter:drop-shadow(0 8px 6px rgba(0,0,0,.45)) saturate(.5) brightness(.8)}
+@keyframes br{50%{transform:scaleY(1.012)}}
+@keyframes brf{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) scaleY(1.012)}}
+@keyframes nod{50%{transform:translateY(-3%) rotate(2deg)}}
+@keyframes nodf{0%,100%{transform:scaleX(-1)}50%{transform:scaleX(-1) translateY(-3%) rotate(2deg)}}
+#fg{pointer-events:none;opacity:0;transition:opacity 1.4s;overflow:hidden}
+#fg i{position:absolute;width:70%;height:60%;border-radius:50%;background:radial-gradient(closest-side,rgba(233,231,239,.75),transparent);animation:dr 16s ease-in-out infinite alternate}
+#fg i:nth-child(1){left:-20%;top:0}#fg i:nth-child(2){left:40%;top:20%;animation-duration:21s;animation-direction:alternate-reverse}#fg i:nth-child(3){left:5%;top:48%;animation-duration:26s}
+@keyframes dr{to{transform:translate(24%,-6%) scale(1.15)}}
+#gl{pointer-events:none;opacity:0;transition:opacity .4s;background:radial-gradient(circle at var(--x,50%) var(--y,58%),rgba(255,196,110,.5),rgba(255,170,80,.16) 28%,transparent 55%);mix-blend-mode:screen}
+#top{position:absolute;top:calc(8px + var(--st));right:calc(10px + env(safe-area-inset-right,0px));z-index:40;display:flex;gap:8px}
+#top button{background:rgba(20,22,29,.72);border:1px solid var(--line);border-radius:20px;padding:6px 14px;font-size:14px;min-height:40px}
+#say{position:absolute;left:50%;bottom:calc(16px + var(--sb));transform:translateX(-50%);width:min(680px,calc(100% - 24px));z-index:20}
+#say:empty{display:none}
+.bx{background:rgba(20,22,31,.9);border:1px solid var(--line);border-radius:14px;padding:16px 18px;animation:up .4s}
+.bx p{margin:0 0 8px;white-space:pre-line}.bx p:last-child{margin:0}
+.bx .w{color:var(--lamp);font-size:14px;margin-bottom:2px}
+.bt{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bt button,.go{flex:1 1 180px;background:#2c3245;border:1px solid #4b5470;border-radius:12px;padding:12px 14px;min-height:52px;transition:transform .15s}
+.bt button:active{transform:scale(.97)}
+.go,.bt button.k{background:var(--lamp);border-color:var(--lamp);color:#2a1a08;font-weight:700}
+.go:disabled{opacity:.35;cursor:default}
+@keyframes up{from{opacity:0;transform:translateY(14px)}}
+/* 全頁 */
+#pg{position:absolute;inset:0;z-index:30;overflow:auto;display:none;padding:calc(56px + var(--st)) 16px calc(24px + var(--sb));background:rgba(16,17,25,.94);transition:opacity .5s}
+#pg.on{display:flex;animation:fi .5s}
+@keyframes fi{from{opacity:0}}
+#pg.clear{background:linear-gradient(rgba(16,17,25,.35),rgba(16,17,25,.88) 62%)}
+.in{margin:auto;width:min(560px,100%);text-align:center}
+.in h1{font-size:clamp(34px,8vw,54px);margin:0;letter-spacing:.12em;text-shadow:0 2px 18px #000}
+.in h2{font-size:clamp(24px,6vw,34px);margin:0 0 10px;letter-spacing:.08em}
+.in p{margin:6px 0 16px;white-space:pre-line}
+.in small{color:var(--soft);font-size:14px;display:block;line-height:1.7}
+.in .go{width:100%;max-width:320px}
+.gh{background:none;border:0;text-decoration:underline;text-underline-offset:4px;color:var(--soft);padding:12px;min-height:44px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}
+.pc{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:12px}
+.pc .fc{display:flex;gap:6px;justify-content:center;margin-bottom:8px}
+.pc .fc button{background:#12141b;border:2px solid transparent;border-radius:10px;width:50%;height:88px;overflow:hidden;padding:4px 0 0}
+.pc .fc button[aria-pressed=true]{border-color:var(--lamp)}
+.pc .fc img{height:190px;pointer-events:none}
+.pc label{font-size:14px;color:var(--soft);display:block;text-align:left}
+details{margin-top:16px;text-align:left;font-size:15px;color:var(--soft);border-top:1px solid var(--line)}
+summary{padding:12px 0;cursor:pointer;text-align:center}
+details li{margin:4px 0}
+/* 交燈 */
+.lp{position:relative;width:150px;height:150px;margin:10px auto 6px;border-radius:50%;border:0;background:none;touch-action:none;display:block}
+.lp svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lp .hl{animation:gw 2.6s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes gw{50%{opacity:.55;transform:scale(1.12)}}
+.lp .rg{stroke-dasharray:1;stroke-dashoffset:1;transform:rotate(-90deg);transform-origin:50% 50%}
+/* 擦霧 */
+.wp{position:relative;width:min(420px,100%,54vh);aspect-ratio:1/1;margin:0 auto 14px;border-radius:18px;overflow:hidden;background:#222;touch-action:none;cursor:grab}
+.wp.wide{aspect-ratio:16/9;width:min(560px,100%,80vh)}
+.wp div,.wp canvas{position:absolute;inset:0;width:100%;height:100%}
+/* 房間 */
+#rm{position:absolute;inset:0;overflow-x:auto;overflow-y:hidden;display:none;align-items:center;scrollbar-width:none;background:var(--bg)}
+#rm.on{display:flex}#rm::-webkit-scrollbar{display:none}
+#rm .im{position:relative;flex:none;margin:auto;aspect-ratio:1376/768;height:min(100%,calc(100vw*.5582))}
+@media (orientation:portrait){#rm .im{height:58vh}}
+#rm .im>img{width:100%;height:100%;display:block;pointer-events:none}
+.ob{position:absolute;border:0;background:none;border-radius:16px;padding:0}
+.ob:hover{box-shadow:0 0 0 3px rgba(255,214,140,.55),0 0 26px rgba(255,196,110,.5)}
+.ob.t{animation:tk .9s}
+.ob.y{box-shadow:0 0 0 4px var(--lamp),0 0 44px 12px rgba(255,190,100,.75);animation:tk .9s}
+@keyframes tk{30%{transform:scale(1.12)}60%{transform:scale(.97)}}
+/* 走路／牽手 */
+.pad{position:absolute;bottom:calc(16px + var(--sb));width:min(40%,250px);height:112px;border-radius:24px;border:2px solid;background:rgba(20,22,31,.75);z-index:22;touch-action:none;font-weight:700;transition:transform .08s}
+.pad small{display:block;font-weight:400;font-size:14px;opacity:.85}
+.pad.l{left:calc(14px + env(safe-area-inset-left,0px));border-color:#c9c4da;color:#e9e7ef}.pad.r{right:calc(14px + env(safe-area-inset-right,0px));border-color:var(--lamp);color:#ffd9a6}
+.pad.d{transform:scale(.94);background:rgba(90,70,44,.85)}
+#hint{position:absolute;left:50%;top:calc(64px + var(--st));transform:translateX(-50%);text-align:center;z-index:21;pointer-events:none;text-shadow:0 2px 10px #000,0 0 4px #000;transition:opacity .6s;font-size:20px;opacity:0;background:rgba(16,17,25,.72);border-radius:14px;padding:6px 14px;width:max-content;max-width:calc(100% - 30px)}
+.cd{background:#f6efe1;color:#3a3340;border-radius:12px;padding:18px;text-align:left;min-height:130px;box-shadow:0 10px 30px rgba(0,0,0,.4);animation:cd .8s both}
+.cd:nth-child(2){animation-delay:.5s}.cd b{display:block;font-size:14px;color:#8d5a22}.cd p{margin:6px 0 0;word-break:break-word}
+@keyframes cd{from{opacity:0;transform:translateY(40px) rotate(4deg)}}
+#pic{max-width:100%;border-radius:12px;-webkit-touch-callout:default;user-select:auto}
+.ch{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.ch button{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px;min-height:50px;text-align:left}
+.ch button[aria-pressed=true]{border-color:var(--lamp);color:#ffd9a6}
+.in p,.in small{text-wrap:balance}
+@media (orientation:portrait){.a{height:min(46vh,74vw)}.a.sit{height:min(42vh,68vw)}}
+.end #ac{transform:translateY(-24vh)}#ac{transition:transform 1.2s}.end .in{margin-bottom:0}
+@media (max-height:480px){.end #ac{transform:translateY(-14vh)}.in h1{font-size:28px}.in h2{font-size:22px;margin-bottom:4px}.pc{padding:8px;display:flex;gap:10px;align-items:center}.pc .fc{flex:1;margin:0}.pc .fc button{height:64px}.pc label{flex:1}.two{margin:8px 0}.go,.bt button.k{min-height:44px;padding:8px}.ch{display:grid;grid-template-columns:1fr 1fr;margin:4px 0}.ch button{min-height:44px;padding:6px 10px}#tx{height:62px}.cd{min-height:0;padding:10px 14px}body{font-size:16px}.bx{padding:10px 14px}.bt{margin-top:8px}.bt button{min-height:44px;padding:8px}.a{bottom:20%}.pad{height:84px}.wp{width:40vh;margin-bottom:6px}.wp.wide{width:71vh}.lp{width:110px;height:110px}#pg{padding-top:calc(20px + var(--st))}.in p{margin:4px 0 10px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}.a.f img{transform:scaleX(-1)}}
+</style>
+</head>
+<body>
+<div id="g">
+  <div class="ly" id="bgs"></div><div class="ly" id="dk"></div><div class="ly" id="gl"></div><div class="ly" id="ac"></div><div class="ly" id="fg"><i></i><i></i><i></i></div>
+  <div id="rm"></div><div id="hint" aria-live="polite"></div><div id="pads"></div><div id="say" aria-live="polite"></div>
+  <div id="pg"></div>
+  <div id="top"><button id="skip" hidden>跳過這段</button><button id="snd" aria-pressed="true">♪ 開</button><button id="quit">離開</button></div>
+</div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pick = a => a[Math.random() * a.length | 0], T = +new URLSearchParams(location.search).get('fast') || 1, wait = t => new Promise(r => setTimeout(r, t / T));
+const IN = f => `img/${f}.webp`;
+/* 兩個玩家；名字只留在這一頁，不存、不送出 */
+const PL = [{ n: '', old: 'gma', yg: 'dau' }, { n: '', old: 'gpa', yg: 'son' }];
+let P = 0;                               // 現在誰演記憶起霧的人
+const pat = () => PL[P], car = () => PL[1 - P], ta = () => pat().old === 'gma' ? '她' : '他';
+class Skip extends Error { }
+let skipper = null;                      // 目前這段可以跳過時的 reject
+
+/* ---------- 聲音 ---------- */
+let AC = null, bgm = null, snd = true;
+function audio() { if (!bgm) { bgm = new Audio('bgm.mp3'); bgm.loop = true; bgm.volume = .35; } if (snd) bgm.play().catch(() => { }); if (!AC) try { AC = new (window.AudioContext || webkitAudioContext)(); } catch (e) { } }
+function note(f, d = .5, v = .08, t = 0) { if (!AC || !snd) return; const o = AC.createOscillator(), g = AC.createGain(), n = AC.currentTime + t; o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0, n); g.gain.linearRampToValueAtTime(v, n + .02); g.gain.exponentialRampToValueAtTime(.0001, n + d); o.connect(g).connect(AC.destination); o.start(n); o.stop(n + d); }
+const S = { tap: () => note(420, .12, .05), ok: () => [523, 659, 784].forEach((f, i) => note(f, .9, .07, i * .12)), soft: () => note(330, .6, .06), step: l => note(l ? 130 : 165, .1, .09), lamp: () => [392, 587].forEach((f, i) => note(f, 1.2, .06, i * .18)) };
+$('#snd').onclick = e => { snd = !snd; e.target.textContent = snd ? '♪ 開' : '♪ 關'; e.target.setAttribute('aria-pressed', snd); if (bgm) snd ? bgm.play().catch(() => { }) : bgm.pause(); };
+document.addEventListener('visibilitychange', () => { if (bgm) document.hidden || !snd ? bgm.pause() : bgm.play().catch(() => { }); });
+$('#quit').onclick = () => { location.href = 'index.html'; };
+
+/* ---------- 畫面 ---------- */
+function bg(f, night) {
+  const o = $('#bgs'); $('#dk').classList.toggle('n', !!night); if (o.dataset.f === f) return; o.dataset.f = f;
+  const i = new Image(); i.className = 'bg'; i.alt = ''; i.src = IN(f); o.append(i);
+  const go = () => requestAnimationFrame(() => { i.classList.add('on'); setTimeout(() => { while (o.firstChild && o.firstChild !== i && i.isConnected) o.firstChild.remove(); }, 1200); });
+  i.decode ? i.decode().then(go, go) : go();
+}
+const TALL = matchMedia('(orientation:portrait)'), sx = x => TALL.matches ? 50 + (x - 50) * 1.45 : x;
+function actors(l) { const o = $('#ac'); o.innerHTML = l.map(([k, x, c = '', w]) => `<div class="a ${c}" data-w="${w || k}" style="left:${sx(x)}%"><img src="${IN(k)}" alt=""></div>`).join(''); }
+const act = w => $(`.a[data-w="${w}"]`);
+const nod = w => { const e = act(w); if (!e) return; e.classList.remove('nod'); void e.offsetWidth; e.classList.add('nod'); };
+const fog = v => { $('#fg').style.opacity = v; };
+const glow = (v, x, y) => { const g = $('#gl'); g.style.opacity = v; if (x != null) g.style.setProperty('--x', x + '%'); if (y != null) g.style.setProperty('--y', y + '%'); };
+let hT; const hint = (t, ms) => { const h = $('#hint'); clearTimeout(hT); if (t) h.textContent = t; h.style.opacity = t ? 1 : 0; if (ms) hT = setTimeout(() => h.style.opacity = 0, ms / T); };
+const race = p => new Promise((r, j) => { skipper = j; p.then(r, j); });
+/* 對話框：回傳選到第幾個 */
+function say(t, who, bt = ['▼']) {
+  return race(new Promise(r => {
+    const s = $('#say'); s.innerHTML = `<div class="bx">${who ? `<p class="w">${esc(who)}</p>` : ''}<p>${esc(t)}</p><div class="bt">${bt.map((b, i) => `<button data-i="${i}" class="${bt.length < 2 ? 'k' : ''}">${b === '▼' ? '繼續' : esc(b)}</button>`).join('')}</div></div>`;
+    s.querySelectorAll('button').forEach(b => b.onclick = () => { S.tap(); s.innerHTML = ''; r(+b.dataset.i); });
+  }));
+}
+function page(html, clear) { const p = $('#pg'); p.className = 'on' + (clear ? ' clear' : ''); p.innerHTML = `<div class="in">${html}</div>`; p.scrollTop = 0; return p; }
+const unpage = () => { $('#pg').className = ''; $('#pg').innerHTML = ''; };
+const press = b => race(new Promise(r => { b.onclick = () => { S.tap(); r(); }; }));
+const LAMP = `<svg viewBox="0 0 150 150" aria-hidden="true"><defs><radialGradient id="lg"><stop offset="0" stop-color="#ffd28a" stop-opacity=".85"/><stop offset="1" stop-color="#f0a24a" stop-opacity="0"/></radialGradient></defs><circle class="hl" cx="75" cy="72" r="72" fill="url(#lg)"/><path d="M58 46q17-26 34 0" fill="none" stroke="#c9b58c" stroke-width="4"/><path d="M57 46h36l6 48H51z" fill="#ffdf9e" stroke="#7a5524" stroke-width="4" stroke-linejoin="round"/><path d="M75 62q11 13 0 26-11-13 0-26" fill="#f28a2e"/><path d="M48 94h54v9H48z" fill="#7a5524"/><circle class="rg" pathLength="1" cx="75" cy="75" r="70" fill="none" stroke="#f0a24a" stroke-width="5"/></svg>`;
+/* 把燈交給另一個人：對方要按住才接得到，避免偷看也避免誤觸 */
+async function pass(i, sub) {
+  const p = page(`<h2>把燈交給${esc(PL[i].n)}</h2><button class="lp" id="lp" aria-label="按住接過燈">${LAMP}</button><p>${esc(PL[i].n)}，按住燈，接過去。</p><small>${esc(sub || '')}</small>`);
+  const b = p.querySelector('#lp'), r = b.querySelector('.rg');
+  await race(new Promise(ok => {
+    let t0 = 0, raf = 0; const HOLD = 800 / T;
+    const f = t => { t0 = t0 || t; const k = Math.min(1, (t - t0) / HOLD); r.style.strokeDashoffset = 1 - k; if (k < 1) raf = requestAnimationFrame(f); else { S.lamp(); navigator.vibrate && navigator.vibrate(30); ok(); } };
+    const off = () => { cancelAnimationFrame(raf); t0 = 0; r.style.strokeDashoffset = 1; };
+    b.onpointerdown = e => { e.preventDefault(); off(); raf = requestAnimationFrame(f); }; b.onpointerup = b.onpointerleave = b.onpointercancel = off; b.oncontextmenu = e => e.preventDefault();
+    b.onclick = e => { if (e.detail === 0) { S.lamp(); ok(); } };
+  }));
+  unpage();
+}
+/* 擦霧：手指擦開會看到，霧會慢慢合起來 */
+async function wipe(css, wide, title, txt, btn) {
+  const p = page(`<h2>${esc(title)}</h2><div class="wp${wide ? ' wide' : ''}"><div style="${css}"></div><canvas></canvas></div><p>${esc(txt)}</p><button class="go" disabled>${esc(btn)}</button>`);
+  const w = p.querySelector('.wp'), c = w.querySelector('canvas'), x = c.getContext('2d'), go = p.querySelector('.go');
+  c.width = 280; c.height = wide ? 158 : 280;
+  const fill = a => { const g = x.createLinearGradient(0, 0, c.width, c.height); g.addColorStop(0, `rgba(214,212,224,${a})`); g.addColorStop(.5, `rgba(236,234,241,${a})`); g.addColorStop(1, `rgba(200,200,214,${a})`); x.globalCompositeOperation = 'source-over'; x.fillStyle = g; x.fillRect(0, 0, c.width, c.height); };
+  fill(1); let len = 0, last = null, run = true;
+  const mv = e => {
+    const r = c.getBoundingClientRect(), q = [(e.clientX - r.left) / r.width * c.width, (e.clientY - r.top) / r.height * c.height]; if (!last) last = q;
+    x.globalCompositeOperation = 'destination-out'; x.lineCap = 'round'; x.strokeStyle = 'rgba(0,0,0,.9)'; x.lineWidth = 54; x.shadowBlur = 18; x.shadowColor = '#000'; x.beginPath(); x.moveTo(...last); x.lineTo(q[0] + .1, q[1]); x.stroke(); x.shadowBlur = 0;
+    len += Math.hypot(q[0] - last[0], q[1] - last[1]); last = q; if (len > 420) go.disabled = false;
+  };
+  c.onpointerdown = e => { last = null; try { c.setPointerCapture(e.pointerId); } catch (x) { } mv(e); }; c.onpointermove = e => { if (last && (e.buttons || e.pointerType === 'touch')) mv(e); }; c.onpointerup = c.onpointercancel = () => last = null;
+  const iv = setInterval(() => { if (!run || !c.isConnected) return clearInterval(iv); if (!last) fill(.035); }, 110);
+  setTimeout(() => go.disabled = false, 9000 / T);    // 擦不動的人也能往下走
+  try { await press(go); } finally { run = false; }
+  unpage();
+}
+
+/* ---------- 一、說不出來 ---------- */
+/* 座標是背景圖的百分比 */
+const ROOMS = {
+  kitchen: { n: '廚房', o: { 水壺: [11, 41, 9, 17], 炒菜鍋: [20.5, 44, 10, 11], 電鍋: [31, 40, 10, 15], 湯勺: [8, 21, 14, 19], 時鐘: [33.5, 12, 8, 16], 冰箱: [79, 23, 18, 62], 椅子: [46, 72, 9, 22], 碗: [59.5, 59, 9, 10] },
+    q: [['水壺', '你想喝一點熱的。', '水燒開了，兩個人都聽見了。'], ['電鍋', '你想知道飯好了沒有。', '掀開蓋子，白白的煙冒上來。'], ['碗', '你想幫忙擺桌子。', '你把它放在桌上，又往中間推了一點。']] },
+  entrance: { n: '門口', o: { 鑰匙: [32, 26, 9, 16], 鞋櫃: [36.5, 50, 23, 37], 雨傘: [72.5, 53, 11, 36], 大門: [9, 5, 23, 92], 神明燈: [58, 16, 15, 27] },
+    q: [['鑰匙', '你要出門。少了一樣東西。', '你握在手心，沒有急著開門。'], ['雨傘', '外面好像要下雨了。', '你撐開看了一下，又收起來。']] },
+  bedroom: { n: '房間', o: { 衣櫥: [11, 15, 20, 65], 木箱: [0.5, 72, 15, 20], 棉被: [31, 58, 36, 26], 檯燈: [68, 47, 7, 16], 相框: [85.5, 45, 7, 14], 椅子: [92, 56, 8, 40], 時鐘: [2, 13, 7, 25] },
+    q: [['木箱', '你有很重要的東西收在裡面。', '打開來，是幾件摺得很整齊的小衣服。'], ['檯燈', '你不喜歡這麼暗。', '燈亮了，你的肩膀放鬆下來。'], ['相框', '你想看一個人。', '你用袖子把玻璃擦了擦。']] },
+  living: { n: '客廳', o: { 時鐘: [11.5, 7, 8, 25], 日曆: [22.5, 20, 7, 24], 相框: [30.5, 22, 10, 18], 沙發: [12, 46, 31, 38], 茶壺: [55.5, 62, 8, 11], 落地燈: [89.5, 16, 10, 50], 盆栽: [48, 34, 29, 19] },
+    q: [['日曆', '你想知道今天是哪一天。', '你撕下一張，摺好，放進口袋。'], ['茶壺', '有客人來了，你要招呼。', '你倒了兩杯。一杯推到對面。'], ['盆栽', '今天還沒有照顧它們。', '你一盆一盆摸過去，像在點名。']] }
+};
+async function word(k, first) {
+  const R = ROOMS[k], [n, want, done] = pick(R.q), [ox, oy, w, h] = R.o[n];
+  // 裁成正方形：以圖的像素比例算
+  const pw = w * 13.76, ph = h * 7.68, sz = Math.max(pw, ph, 130) * 1.3, cx = (ox + w / 2) * 13.76, cy = (oy + h / 2) * 7.68;
+  const lx = Math.max(0, Math.min(1376 - sz, cx - sz / 2)), ly = Math.max(0, Math.min(768 - sz, cy - sz / 2)), z = sz > 768 ? 768 : sz;
+  const css = `background:url(${IN(k)}) ${lx / (1376 - z) * 100}% ${z >= 768 ? 0 : ly / (768 - z) * 100}%/${1376 / z * 100}% auto`;
+  const look = async again => {
+    await pass(P, '另一個人先不要看。');
+    await wipe(css, 0, again ? '再看一次' : '用手擦開霧', want + '\n就是這個。可是它的名字，你想不起來了。', '看好了');
+    await pass(1 - P, `${pat().n}，用比的、用形容的都可以，就是說不出它的名字。`);
+  };
+  await look();
+  const rm = $('#rm'); rm.innerHTML = `<div class="im"><img src="${IN(k)}" alt="${R.n}">${Object.entries(R.o).map(([m, b]) => `<button class="ob" data-m="${m}" aria-label="${m}" style="left:${b[0]}%;top:${b[1]}%;width:${b[2]}%;height:${b[3]}%"></button>`).join('')}</div>`; rm.classList.add('on');
+  { const mx = rm.scrollWidth - rm.clientWidth; if (mx > 20) { const t0 = performance.now(); let go = 1; rm.onpointerdown = () => go = 0; const f = t => { const q = Math.min(1, (t - t0) / (2600 / T)); if (!go || !rm.isConnected) return; rm.scrollLeft = mx * (q < .6 ? q / .6 : 1 - (q - .6) / .4 * .5); if (q < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); } }
+  hint(first ? `${pat().n}在說的是哪一個？碰碰看。` : `${ta()}要的是哪一個？`);
+  let miss = 0;
+  const wrong = [`${ta()}接過去，看了看，放在旁邊。`, `「不是……是那個。」`, `${ta()}搖搖頭，手還在比。`, `${ta()}說：「也好，這個也好。」可是眼睛還在找。`];
+  try {
+    for (; ;) {
+      const m = await race(new Promise(r => { rm.querySelectorAll('.ob').forEach(b => b.onclick = () => r(b)); }));
+      rm.querySelectorAll('.ob').forEach(b => { b.onclick = null; b.classList.remove('t'); }); void m.offsetWidth;
+      if (m.dataset.m === n) { m.classList.add('y'); hint(''); S.ok(); await wait(1300); break; }
+      m.classList.add('t'); S.soft(); hint(''); miss++;
+      const c = await say(wrong[(miss - 1) % 4], '', ['再找找', `讓${pat().n}再看一次`]);
+      if (c === 1) { await look(1); }
+    }
+    bg(k === 'entrance' ? 'entrance' : k); actors([[pat().old + '_st', 40, '', 'p'], [car().yg + '_st', 62, 'f', 'c']]); rm.classList.remove('on'); nod('p'); glow(.8, 50, 55);
+    await say(miss ? `「對，就是這個。」\n${done}` : done); glow(0);
+  } finally { rm.classList.remove('on'); rm.innerHTML = ''; hint(''); }
+}
+
+/* ---------- 二、兩個地方 ---------- */
+const WORLDS = [
+  { room: 'living', night: 1, mem: 'm_train', see: '你在月台上。火車要開了，弟弟在車上。你答應過要送他。',
+    real: t => `半夜兩點。${t}穿好了外套，站在客廳中間。`,
+    ch: [['陪著站一會', '你們一起看著同一個方向。過了一會，{T}揮了揮手。', 'st'], ['跟{T}說現在是半夜兩點', '{T}看看窗外，又看看你。「那……車走了嗎？」', 'sad'], ['問：「車上是誰？」', '「我弟啦。第一次出遠門，便當都忘了拿。」', 'nod'], ['先倒一杯熱茶', '{T}兩手捧著。「火車上有賣茶，好貴。」', 'nod']] },
+  { room: 'bedroom', night: 1, mem: 'm_baby', see: '孩子在哭，該餵奶了。你要趕快過去。那個孩子，就是現在坐在你旁邊的人。',
+    real: t => `傍晚。${t}在房間裡走來走去，一直說孩子在哭。`,
+    ch: [['說：「我就是那個孩子。」', '{T}看了你很久。「你怎麼長這麼大了。」', 'nod'], ['把枕頭放到{T}懷裡', '{T}抱著，輕輕地搖。房間慢慢安靜下來。', 'nod'], ['小聲哼一段歌', '{T}停下腳步，跟著哼了後面半句。', 'nod'], ['說孩子睡著了', '「睡了喔。」{T}放輕了聲音，連走路都變慢。', 'st']] },
+  { room: 'entrance', night: 0, mem: 'm_bike', see: '田邊的小路。孩子第一次自己騎車，搖搖晃晃的。你放開手了，又跟在後面跑。',
+    real: t => `${t}站在門口，一直說「要跟上、要跟上」。`,
+    ch: [['一起走出門看看', '巷口有個小孩騎車經過。{T}笑了，站在那裡看到他轉彎。', 'nod'], ['問：「要跟上誰？」', '「騎那麼快，跌倒怎麼辦。」', 'nod'], ['說外面沒有人', '{T}把手放在門把上，沒有轉。', 'sad'], ['牽住{T}的手', '{T}低頭看了看，握緊了一點。', 'nod']] }
+];
+async function worlds(W) {
+  const t = ta(), F = s => s.replaceAll('{T}', t);
+  bg(W.room, W.night);
+  await pass(P, '另一個人先不要看。');
+  await wipe(`background:url(${IN(W.mem)}) center/cover`, 1, '你現在在這裡', W.see, '記住了');
+  await pass(1 - P, `${pat().n}，把你看到的地方說給${car().n}聽。慢慢說。`);
+  actors([[pat().old + '_st', 58, 'f', 'p'], [car().yg + '_st', 30, '', 'c']]); fog(.35);
+  await say(W.real(t), `${car().n}看到的`);
+  const left = W.ch.map((c, i) => i);
+  for (let r = 0; r < 2; r++) {
+    const l = left.map(i => F(W.ch[i][0])), c = await say(r ? '然後呢？' : `${pat().n}說的地方，你看不到。你會怎麼做？`, car().n, r ? [...l, '就這樣陪著'] : l);
+    if (c >= left.length) break;
+    const X = W.ch[left.splice(c, 1)[0]], a = act('p');
+    act('c').style.left = sx(r ? 36 : 32) + '%'; a.classList.toggle('sad', X[2] === 'sad'); await wait(700); if (X[2] === 'nod') nod('p'); S.soft();
+    await say(F(X[1]), pat().n);
+  }
+  // 兩個世界疊在一起
+  act('p').classList.remove('sad'); fog(0); bg(W.mem); $('#dk').classList.remove('n'); glow(.5, 50, 50); hint(`${car().n}，這就是${t}剛剛看到的地方。`); S.ok();
+  await wait(2600); await say('剛剛聽到的，和現在看到的，一樣嗎？\n兩個人聊一下，好了再繼續。', '', ['聊好了']);
+  hint(''); glow(0);
+}
+
+/* ---------- 三、慢一點 ---------- */
+async function walk() {
+  bg('street', 1); fog(.5);
+  await say(`晚上的巷子，要走回家。\n左邊是${pat().n}，右邊是${car().n}。兩個人各按各的，按一下走一步。`);
+  const W = innerWidth; let p = 12, c = 22, fp = 0, fc = 0, stuck = 0, done, fz = .5, told = 0, alive = true;
+  actors([[pat().old + '_w0', p, '', 'p'], [car().yg + '_w0', c, '', 'c']]);
+  const A = act('p'), B = act('c'); A.style.transition = B.style.transition = 'left .28s ease-out,opacity .8s,filter 1s';
+  $('#pads').innerHTML = `<button class="pad l">${esc(pat().n)}<small>走一步</small></button><button class="pad r">${esc(car().n)}<small>走一步</small></button>`;
+  const L = $('.pad.l'), R = $('.pad.r'), img = (e, k, f) => e.firstChild.src = IN(`${k}_w${f}`);
+  const upd = () => { const m = TALL.matches ? 6 : 2; A.style.left = p - m + '%'; B.style.left = c + m + '%'; const gap = c - p; fz = Math.max(.12, Math.min(.95, (gap - 8) / 26)); fog(fz); glow(Math.max(.15, 1 - fz), (p + c) / 2, 62); A.style.opacity = gap > 26 ? .35 : 1; };
+  const flash = b => { b.classList.add('d'); setTimeout(() => b.classList.remove('d'), 110); };
+  const end = new Promise(r => done = r);
+  const stepP = () => {
+    if (!alive) return; flash(L);
+    if (stuck > 0) { stuck--; if (stuck === 0) hint('', 1); return; }                    // 腳不聽話：畫面不說，要靠兩個人自己講
+    if (Math.random() < .16 && p > 18) { stuck = 3 + (Math.random() * 3 | 0); nod('p'); return; }
+    p = Math.min(p + 1.7, c - 5); fp = (fp + 1) % 8; img(A, pat().old, fp); S.step(1); upd(); if (p >= 80) { alive = false; done(); }
+  };
+  const stepC = () => {
+    if (!alive) return; flash(R); const gap = c - p;
+    if (gap > 30) { S.soft(); hint(`後面看不到${pat().n}了。`, 2200); return; }
+    c = Math.min(c + 2.3, 90); fc = (fc + 1) % 8; img(B, car().yg, fc); S.step(0); upd();
+    if (gap > 18 && !told) { told = 1; hint('霧變濃了。', 2600); }
+  };
+  const kd = e => { if (e.repeat) return; if (e.key === 'a' || e.key === 'A' || e.key === 'ArrowLeft') stepP(); if (e.key === 'l' || e.key === 'L' || e.key === 'ArrowRight') stepC(); };
+  L.onpointerdown = e => { e.preventDefault(); stepP(); }; R.onpointerdown = e => { e.preventDefault(); stepC(); }; addEventListener('keydown', kd);
+  L.onclick = e => e.detail === 0 && stepP(); R.onclick = e => e.detail === 0 && stepC();
+  $('#pads').oncontextmenu = e => e.preventDefault(); upd(); window._w = { stepP, stepC, get gap() { return c - p; } };
+  try { await race(end); } finally { alive = false; removeEventListener('keydown', kd); $('#pads').innerHTML = ''; hint(''); }
+  S.ok(); fog(.05); glow(1, 85, 55);
+  await say(`到家了。\n${pat().n}，剛剛有幾次，你按了，腳卻沒有動。你有跟${car().n}說嗎？`, '', ['聊好了']); glow(0);
+}
+
+/* ---------- 四、牽著 ---------- */
+async function hold() {
+  bg('living', 1); fog(.95); actors([[pat().old + '_sit', 40, 'sit', 'p'], [car().yg + '_sit', 60, 'sit f', 'c']]);
+  await say('最後一段，什麼都不用做。\n一人伸出一隻手指，一起按著。', '', ['好']);
+  $('#pads').innerHTML = `<button class="pad l">${esc(pat().n)}<small>按著</small></button><button class="pad r">${esc(car().n)}<small>按著</small></button>`;
+  const L = $('.pad.l'), R = $('.pad.r'), on = { l: 0, r: 0 }, set = (k, b, v) => { on[k] = v; b.classList.toggle('d', !!v); };
+  for (const [k, b] of [['l', L], ['r', R]]) { b.onpointerdown = e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { } set(k, b, 1); }; b.onpointerup = b.onpointercancel = () => set(k, b, 0); b.onlostpointercapture = () => set(k, b, 0); }
+  // 電腦只有一支滑鼠：鍵盤 A、L 可以各按一個
+  const key = v => e => { const q = { a: ['l', L], l: ['r', R] }[e.key.toLowerCase()]; if (q) set(q[0], q[1], v); }, kd = key(1), ku = key(0); addEventListener('keydown', kd); addEventListener('keyup', ku);
+  $('#pads').oncontextmenu = e => e.preventDefault(); if (matchMedia('(pointer:fine)').matches) hint('用鍵盤的話，一人按住 A，一人按住 L。', 6000); window._h = v => { set('l', L, v); set('r', R, v); };
+  const LN = ['霧還在。', '沒有關係。', '你在這裡。', '我也在。']; let k = 0, li = -1, raf, prev = 0;
+  try {
+    await race(new Promise(r => {
+      const f = t => { const dt = Math.min(60, t - (prev || t)) * T; prev = t; k = Math.max(0, Math.min(1, k + (on.l && on.r ? dt / 16000 : -dt / 40000))); fog(.95 * (1 - k)); glow(k, 50, 55); const q = Math.min(3, k * 4.2 - .3 | 0); if (k > .06 && q > li) { li = q; hint(LN[q]); note([392, 440, 494, 587][q], 1.6, .06); } if (k >= 1) return r(); raf = requestAnimationFrame(f); };
+      raf = requestAnimationFrame(f);
+    }));
+  } finally { cancelAnimationFrame(raf); removeEventListener('keydown', kd); removeEventListener('keyup', ku); $('#pads').innerHTML = ''; hint(''); }
+  $('#dk').classList.remove('n'); nod('p'); nod('c'); S.ok(); await wait(2200);
+}
+
+/* ---------- 心裡話 ---------- */
+const OPENERS = ['剛剛你等我的時候，', '說不出來的時候，我', '其實我一直想跟你說，', '如果有一天我忘了你，'];
+async function write(i) {
+  await pass(i, '寫一句給對方。寫完之前，另一個人先不要看。');
+  let o = 0; const p = page(`<h2>給${esc(PL[1 - i].n)}</h2><div class="ch">${OPENERS.map((t, k) => `<button data-k="${k}" aria-pressed="${!k}">${t}……</button>`).join('')}</div><textarea id="tx" rows="3" maxlength="60" placeholder="接著寫下去" aria-label="接著寫下去"></textarea><div class="bt"><button id="sp">我用說的</button><button id="ok" class="k">寫好了</button></div>`);
+  p.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { o = +b.dataset.k; p.querySelectorAll('[data-k]').forEach(q => q.setAttribute('aria-pressed', q === b)); S.tap(); });
+  const v = await race(new Promise(r => { p.querySelector('#sp').onclick = () => r(''); p.querySelector('#ok').onclick = () => { const t = p.querySelector('#tx').value.trim(); if (t) r(t); else p.querySelector('#tx').focus(); }; }));
+  unpage(); return { o: OPENERS[o], t: v };
+}
+const ASK = ['剛剛哪一刻，你最想把燈還給對方？', '有沒有哪一句話，平常在家也聽過？', '如果有一天真的起霧了，你希望對方記得幫你做什麼？', '你最想留住的是哪一天？', '現在，你想先謝謝對方什麼？'];
+function draw(L) {
+  const c = document.createElement('canvas'); c.width = 1080; c.height = 1080; const x = c.getContext('2d'), im = $('#bgs img');
+  const g = x.createLinearGradient(0, 0, 0, 1080); g.addColorStop(0, '#2a2433'); g.addColorStop(1, '#14161d'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1080);
+  try { if (im && im.naturalWidth) { x.globalAlpha = .5; const s = 1080 / im.naturalHeight; x.drawImage(im, 540 - im.naturalWidth * s / 2, 0, im.naturalWidth * s, 1080); x.globalAlpha = 1; } } catch (e) { }
+  const r = x.createRadialGradient(540, 420, 20, 540, 420, 620); r.addColorStop(0, 'rgba(255,196,110,.55)'); r.addColorStop(1, 'rgba(255,170,80,0)'); x.fillStyle = r; x.fillRect(0, 0, 1080, 1080);
+  L.forEach((q, i) => {
+    const y = 110 + i * 420; x.fillStyle = '#f6efe1'; x.fillRect(90, y, 900, 370); x.fillStyle = '#8d5a22'; x.font = '600 34px "Noto Sans TC",sans-serif'; x.fillText(`${PL[i].n}　給　${PL[1 - i].n}`, 140, y + 66);
+    x.fillStyle = '#3a3340'; x.font = '44px "Noto Serif TC",serif'; let ln = '', yy = y + 140; for (const ch of q.t ? q.o + q.t : '（這一句，用說的。）') { if (ch === '\n' || x.measureText(ln + ch).width > 800) { x.fillText(ln, 140, yy); yy += 62; ln = ch === '\n' ? '' : ch; } else ln += ch; } x.fillText(ln, 140, yy);
+  });
+  x.fillStyle = '#e8cfa0'; x.font = '30px "Noto Serif TC",serif'; x.textAlign = 'center'; x.fillText('霧裡的燈', 540, 1010); return c;
+}
+async function heart() {
+  glow(1, 50, 55); const L = [await write(P), null]; const a = L[0]; L[P] = a; L[1 - P] = await write(1 - P);
+  const cd = i => `<div class="cd"><b>${esc(PL[i].n)}　給　${esc(PL[1 - i].n)}</b><p>${L[i].t ? esc(L[i].o + L[i].t) : '（這一句，用說的。）'}</p></div>`;
+  const p = page(`<h2>兩個人一起看</h2><div class="two" style="grid-template-columns:1fr">${cd(0)}${cd(1)}</div><p id="qa"></p><div class="bt"><button id="q">翻一張問題</button><button id="sv">存成一張圖</button><button id="fi" class="k">把燈放下</button></div><small>這些話沒有存起來，也沒有傳出去。關掉這一頁就不見了。</small>`, 1); S.ok();
+  const qs = ASK.slice().sort(() => Math.random() - .5); p.querySelector('#q').onclick = e => { S.tap(); p.querySelector('#qa').textContent = qs.pop(); if (!qs.length) e.target.disabled = true; };
+  p.querySelector('#sv').onclick = async e => { const tx = L.map(q => q.o + q.t).join('') + '霧裡的燈（這一句，用說的。）'; try { await Promise.race([Promise.all([document.fonts.load('44px "Noto Serif TC"', tx), document.fonts.load('600 34px "Noto Sans TC"', PL[0].n + PL[1].n + '給')]), wait(2500)]); } catch (x) { } const u = draw(L).toDataURL('image/jpeg', .9), i = new Image(); i.id = 'pic'; i.alt = '兩個人的話'; i.src = u; const old = p.querySelector('#pic'); old && old.remove(); p.querySelector('.in').append(i); try { const d = document.createElement('a'); d.href = u; d.download = '霧裡的燈_兩個人.jpg'; d.click(); } catch (x) { } e.target.textContent = '也可以長按下面的圖'; i.scrollIntoView({ behavior: 'smooth' }); };
+  await press(p.querySelector('#fi')); unpage();
+}
+
+/* ---------- 流程 ---------- */
+async function chap(n, sub, fn) {
+  const sk = $('#skip'); actors([]); fog(.2); glow(0); hint('');
+  const p = page(`<small>${sub}</small><h2>${n}</h2><button class="go">開始</button>`, 1);
+  try { sk.hidden = false; await press(p.querySelector('.go')); unpage(); await fn(); }
+  catch (e) { if (!(e instanceof Skip)) throw e; }
+  finally { sk.hidden = true; unpage(); $('#say').innerHTML = ''; $('#pads').innerHTML = ''; $('#rm').classList.remove('on'); hint(''); fog(0); glow(0); }
+}
+$('#skip').onclick = () => { S.tap(); skipper && skipper(new Skip()); };
+const role = () => `${esc(pat().n)}演記憶起霧的人<br>${esc(car().n)}演陪${ta()}的人`;
+async function start() {
+  audio(); try { window.GSTAT && GSTAT('start'); } catch (e) { }
+  PL.forEach((p, i) => { p.n = ($('#n' + i).value.trim() || ['小霧', '小燈'][i]).slice(0, 6); }); if (PL[0].n === PL[1].n) PL[1].n = (PL[1].n.slice(0, 5)) + '２';
+  unpage(); P = 0;
+  const w = WORLDS.slice().sort(() => Math.random() - .5);
+  bg('kitchen'); await chap('說不出來', role(), async () => { await word('kitchen', 1); await word('entrance'); });
+  bg(w[0].room, w[0].night); await chap('兩個地方', role(), () => worlds(w[0]));
+  bg('street', 1); await chap('慢一點', role(), walk);
+  bg('living'); P = 1; actors([]);
+  const p = page(`<h2>換過來</h2><p>剛剛陪人的，現在換你起霧。\n剛剛起霧的，現在換你陪。</p><button class="go">換好了</button>`, 1); await press(p.querySelector('.go')); unpage(); S.lamp();
+  bg('bedroom'); await chap('說不出來', role(), async () => { await word('bedroom', 1); await word('living'); });
+  bg(w[1].room, w[1].night); await chap('兩個地方', role(), () => worlds(w[1]));
+  bg('living', 1); await chap('牽著', '這一段沒有誰演誰', hold);
+  bg('living'); await heart();
+  try { window.GSTAT && GSTAT('clear'); } catch (e) { }
+  actors([[PL[0].old + '_sit', 40, 'sit', 'p'], [PL[1].yg + '_sit', 60, 'sit f', 'c']]); glow(.8, 50, 55);
+  $('#g').classList.add('end'); const e = page(`<h2>燈還亮著</h2><p>謝謝你們陪彼此走這一段。</p><button class="go" id="re">換另外兩個人玩</button><br><a class="gh" href="index.html" style="display:inline-block">一個人玩的《霧裡的燈》</a><small>家裡有人開始忘記事情，想找人問問：<br>失智症關懷專線 0800-474-580（失智時，我幫您）</small>`, 1);
+  await press(e.querySelector('#re')); PL[0].n = PL[1].n = ''; title();
+}
+function title() {
+  $('#g').classList.remove('end');
+  bg('living'); actors([]); fog(.45); glow(.5, 78, 40); $('#skip').hidden = true;
+  const pc = i => `<div class="pc"><div class="fc">${[['dau', 'gma', '女生'], ['son', 'gpa', '男生']].map(([y, o, n]) => `<button data-i="${i}" data-y="${y}" data-o="${o}" aria-label="${n}" aria-pressed="${PL[i].yg === y}"><img src="${IN(y + '_st')}" alt=""></button>`).join('')}</div><label>${i ? '另一個人' : '一個人'}<input id="n${i}" maxlength="6" placeholder="${['小霧', '小燈'][i]}" value="${esc(PL[i].n)}" autocomplete="off"></label></div>`;
+  const p = page(`<h1>霧裡的燈</h1><p>兩個人坐在一起，用同一台手機玩。</p><div class="two">${pc(0)}${pc(1)}</div><button class="go" id="go">開始</button><small style="margin-top:10px">大約十五分鐘，中間會交換角色。沒有分數，想停就停。</small>
+<details><summary>帶活動的人看這裡</summary><ul><li>兩人一組，一組一台。平板比較好按，手機也可以。</li><li>「把燈交給誰」的時候，另一個人先轉開頭。</li><li>每一段都可以按右上角「跳過這段」。</li><li>畫面問「聊一下」的地方，讓他們慢慢聊，不用趕。</li><li>有人想起家裡的事、不想繼續，就停在那裡，陪一下就好。</li><li>名字和寫的話都不會存，也不會傳出去。</li></ul></details>`, 1);
+  p.querySelectorAll('.fc button').forEach(b => b.onclick = () => { const i = +b.dataset.i; PL[i].yg = b.dataset.y; PL[i].old = b.dataset.o; p.querySelectorAll(`.fc [data-i="${i}"]`).forEach(q => q.setAttribute('aria-pressed', q === b)); });
+  $('#go').onclick = () => start().catch(e => { console.error(e); title(); });
+}
+title();
+for (const k of ['kitchen', 'entrance', 'bedroom', 'street', 'm_train', 'm_baby', 'm_bike', 'gma_st', 'gpa_st', ...['gma', 'gpa', 'dau', 'son'].flatMap(k => Array.from({ length: 8 }, (_, i) => `${k}_w${i}`))]) new Image().src = IN(k);
+</script>
+<script src="stats.js?v=1" data-game="fog"></script>
+</body>
+</html>
