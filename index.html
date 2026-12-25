@@ -251,6 +251,8 @@ textarea,.row input{width:100%;font:16px/1.6 "Noto Serif TC",serif;padding:10px 
 @media (prefers-reduced-motion:reduce){.tw{opacity:1!important}#lo{display:none}}
 </style>
 <script src="stats.js?v=2" data-game="fog"></script>
+<script src="plaza.js?v=204ee530"></script>
+<script src="plaza-game.js?v=031b4736"></script>
 </head>
 <body>
 <div class="bar"><b>霧裡的燈</b>
@@ -1235,7 +1237,7 @@ ${(G.notes||[]).length?`<p class="kick" style="text-align:center;margin-top:20px
 <p class="note">家庭照顧者關懷專線 0800-507-272・長照專線 1966・安心專線 1925</p>
 <div class="row"><button class="btn pri" id="again">換一個家，再走一次</button><button class="btn" id="tob2">去燈火站</button></div><p class="note" style="text-align:center"><a href="https://ko-fi.com/cash703856" target="_blank" rel="noopener" style="display:inline-block;padding:12px;color:inherit">☕ 如果這盞燈陪到了你，歡迎贊助作者</a></p>`;
   $('#again').onclick=()=>{localStorage.removeItem('fog2');$('#page').classList.remove('on');titleScreen()};$('#tob2').onclick=renderBoard;
-  endNote($('#lnt'));SFX.soft()}
+  endNote($('#lnt'));{const h=document.createElement('div');$('#lnt').after(h);window.PZ_FOG&&PZ_FOG(h)}SFX.soft()}
 
 /* ================= 標題 ================= */
 function titleScreen(){kidBye();if(W.solo){W.solo=0;const o=JSON.parse(W.sv);for(const k in G)delete G[k];Object.assign(G,o)}W.act=null;W.stopped=true;clearActors();$('#page').classList.remove('on');const t=$('#title');t.style.display='';
